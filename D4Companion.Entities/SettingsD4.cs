@@ -37,6 +37,7 @@ namespace D4Companion.Entities
         public bool IsMultiBuildModeEnabled { get; set; } = false;
         public bool IsParagonModeActive { get; set; } = false;
         public bool IsRuneDetectionEnabled { get; set; } = true;
+        public bool IsShowBrowserInfinityBuildsEnabled { get; set; } = true;
         public bool IsShowBrowserMobalyticsEnabled { get; set; } = false;
         public bool IsSocketDetectionEnabled { get; set; } = true;
         public bool IsTemperedAffixDetectionEnabled { get; set; } = true;        

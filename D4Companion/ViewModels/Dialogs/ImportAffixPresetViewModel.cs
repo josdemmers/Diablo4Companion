@@ -433,6 +433,18 @@ namespace D4Companion.ViewModels.Dialogs
             }
         }
 
+        public bool IsShowBrowserInfinityBuildsEnabled
+        {
+            get => _settingsManager.Settings.IsShowBrowserInfinityBuildsEnabled;
+            set
+            {
+                _settingsManager.Settings.IsShowBrowserInfinityBuildsEnabled = value;
+                OnPropertyChanged(nameof(IsShowBrowserInfinityBuildsEnabled));
+
+                _settingsManager.SaveSettings();
+            }
+        }
+
         public bool IsShowBrowserMobalyticsEnabled
         {
             get => _settingsManager.Settings.IsShowBrowserMobalyticsEnabled;

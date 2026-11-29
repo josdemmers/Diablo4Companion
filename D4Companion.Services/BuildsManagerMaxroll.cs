@@ -411,7 +411,7 @@ namespace D4Companion.Services
                         var paragonBoards = new List<ParagonBoard>();
 
                         string paragonBoardStepName = paragonBoardStep.Name;
-                        foreach (var paragonBoardData in paragonBoardStep.Data)
+                        foreach (var paragonBoardData in paragonBoardStep.Data.Boards)
                         {
                             var paragonBoard = new ParagonBoard();
                             paragonBoard.Name = _affixManager.GetParagonBoardLocalisation(paragonBoardData.Id);

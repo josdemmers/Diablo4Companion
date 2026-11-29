@@ -102,10 +102,19 @@ namespace D4Companion.Entities
         public string Name { get; set; } = string.Empty;
 
         [JsonPropertyName("data")]
-        public List<MaxrollBuildDataParagonStepData> Data { get; set; } = new();
+        public MaxrollBuildDataParagonStepData Data { get; set; } = new();
     }
 
     public class MaxrollBuildDataParagonStepData
+    {
+        [JsonPropertyName("boards")]
+        public List<MaxrollBuildDataParagonStepDataBoard> Boards { get; set; } = new();
+
+        [JsonPropertyName("order")]
+        public List<MaxrollBuildDataParagonStepDataOrder> Order { get; set; } = new();
+    }
+
+    public class MaxrollBuildDataParagonStepDataBoard
     {
         [JsonPropertyName("id")]
         public string Id { get; set; } = string.Empty; // Board name
@@ -118,5 +127,14 @@ namespace D4Companion.Entities
 
         [JsonPropertyName("glyph")]
         public string Glyph { get; set; } = string.Empty; // Glyph name
+    }
+
+    public class MaxrollBuildDataParagonStepDataOrder
+    {
+        [JsonPropertyName("board")]
+        public string Board { get; set; } = string.Empty;
+
+        [JsonPropertyName("index")]
+        public int Index { get; set; }
     }
 }

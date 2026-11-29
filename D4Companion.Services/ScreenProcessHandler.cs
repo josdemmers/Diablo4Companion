@@ -422,20 +422,18 @@ namespace D4Companion.Services
                 }
 
                 // Skip disabled item types - Not implemented
-                if (_currentTooltip.ItemType.Equals(ItemTypeConstants.Charm) || _currentTooltip.ItemType.Equals(ItemTypeConstants.HoradricSeal))
+                if (_currentTooltip.ItemType.Equals(ItemTypeConstants.Charm) ||
+                    _currentTooltip.ItemType.Equals(ItemTypeConstants.HoradricSeal) ||
+                    _currentTooltip.ItemType.Equals(ItemTypeConstants.DungeonEscalation))
                 {
                     _currentTooltip.ItemAffixLocations.Clear();
                 }
 
-                // Skip ignored item types - Seasonal
-                if (_currentTooltip.ItemType.Equals(ItemTypeConstants.OccultGem) ||
-                    _currentTooltip.ItemType.Equals(ItemTypeConstants.WitcherSigil) ||
-                    _currentTooltip.ItemType.Equals(ItemTypeConstants.DungeonEscalation) ||
-                    _currentTooltip.ItemType.Equals(ItemTypeConstants.HoradricJewel) ||
-                    _currentTooltip.ItemType.Equals(ItemTypeConstants.BloodiedLair))
-                {
-                    _currentTooltip.ItemAffixLocations.Clear();
-                }
+                // Skip disabled item types - Seasonal
+                //if (_currentTooltip.ItemType.Equals(ItemTypeConstants))
+                //{
+                //    _currentTooltip.ItemAffixLocations.Clear();
+                //}
 
                 // Update affix areas
                 // - Requires item type information

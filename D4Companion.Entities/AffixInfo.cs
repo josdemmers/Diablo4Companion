@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace D4Companion.Entities
+﻿namespace D4Companion.Entities
 {
     public class AffixInfo
     {
@@ -37,7 +31,6 @@ namespace D4Companion.Entities
         public List<AffixAttribute> AffixAttributes { get; set; } = new List<AffixAttribute>();
 
         // Localisation
-        public string ClassRestriction { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string DescriptionClean { get; set; } = string.Empty;
     }

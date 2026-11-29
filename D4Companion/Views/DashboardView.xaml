@@ -299,5 +299,23 @@
             </Grid>
         </Viewbox>
 
+        <!-- Shown when no screenshot has been created yet -->
+        <TextBlock Grid.Column="1" Grid.Row="1"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   TextAlignment="Center" TextWrapping="Wrap" FontSize="16"
+                   IsHitTestVisible="False"
+                   Text="{loc:LocExtension rsMsgDashboardNoScreenshot}">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ScreenshotImage}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
     </Grid>
 </UserControl>

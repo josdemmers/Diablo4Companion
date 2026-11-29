@@ -1843,6 +1843,15 @@ namespace D4Companion.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No screenshot available. Press the refresh button to create a screenshot first..
+        /// </summary>
+        internal static string rsMsgDashboardNoScreenshot {
+            get {
+                return ResourceManager.GetString("rsMsgDashboardNoScreenshot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Add.
         /// </summary>
         internal static string rsTooltipAdd {

@@ -462,12 +462,17 @@ namespace D4Companion.Services
                             ? jsonAsString.Substring(dataArrayIndex + 1) 
                             : string.Empty;
 
-                        int newLineIndex = jsonAsString.IndexOfAny(['\r', '\n']);
-                        string jsonAsStringFirstLine = newLineIndex >= 0
-                            ? jsonAsString.Substring(0, newLineIndex)
-                            : jsonAsString;
+                        var jsonAsStringSplit = jsonAsString.Split(["\r\n", "\n", "\r"], StringSplitOptions.RemoveEmptyEntries);
+                        int shareSlugIndex = Array.FindIndex(jsonAsStringSplit, line => line.Contains("shareSlug", StringComparison.OrdinalIgnoreCase));
+                        jsonAsString = shareSlugIndex >= 0
+                            ? jsonAsStringSplit[shareSlugIndex]
+                            : string.Empty;
+                        int startIndex = jsonAsString.IndexOf("[");
+                        string jsonAsStringStart = startIndex >= 0
+                            ? jsonAsString.Substring(startIndex)
+                            : string.Empty;
 
-                        ParseJsonBuild(jsonAsStringFirstLine ?? string.Empty);
+                        ParseJsonBuild(jsonAsStringStart ?? string.Empty);
                     } 
                 }
             }

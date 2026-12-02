@@ -6738,11 +6738,11 @@
         "LocalisationId": "Damage_Type_Percent_Bonus",
         "LocalisationParameter": 3,
         "LocalisationAttributeFormulaValue": "0",
-        "Localisation": "+[{VALUE2}*100|%|] {VALUE1} de dano"
+        "Localisation": "+[{VALUE2}*100|%|]  de dano de {VALUE1} "
       }
     ],
-    "Description": "+#% Gelo de dano",
-    "DescriptionClean": "Gelo de dano"
+    "Description": "+#%  de dano de Gelo ",
+    "DescriptionClean": "de dano de Gelo"
   },
   {
     "IdSno": "1862355;1938710;1939851;2061718;2113002;2592107;577065",
@@ -6792,11 +6792,11 @@
         "LocalisationId": "Damage_Type_Percent_Bonus",
         "LocalisationParameter": 1,
         "LocalisationAttributeFormulaValue": "0",
-        "Localisation": "+[{VALUE2}*100|%|] {VALUE1} de dano"
+        "Localisation": "+[{VALUE2}*100|%|]  de dano de {VALUE1} "
       }
     ],
-    "Description": "+#% Fogo de dano",
-    "DescriptionClean": "Fogo de dano"
+    "Description": "+#%  de dano de Fogo ",
+    "DescriptionClean": "de dano de Fogo"
   },
   {
     "IdSno": "1862357;1938712;1939853;2063529;2387523;577073",
@@ -6844,11 +6844,11 @@
         "LocalisationId": "Damage_Type_Percent_Bonus",
         "LocalisationParameter": 2,
         "LocalisationAttributeFormulaValue": "0",
-        "Localisation": "+[{VALUE2}*100|%|] {VALUE1} de dano"
+        "Localisation": "+[{VALUE2}*100|%|]  de dano de {VALUE1} "
       }
     ],
-    "Description": "+#% Eletricidade de dano",
-    "DescriptionClean": "Eletricidade de dano"
+    "Description": "+#%  de dano de Eletricidade ",
+    "DescriptionClean": "de dano de Eletricidade"
   },
   {
     "IdSno": "1290758;1439263;1661280;2052119;2066253",
@@ -6946,11 +6946,11 @@
         "LocalisationId": "Damage_Type_Percent_Bonus",
         "LocalisationParameter": 0,
         "LocalisationAttributeFormulaValue": "0",
-        "Localisation": "+[{VALUE2}*100|%|] {VALUE1} de dano"
+        "Localisation": "+[{VALUE2}*100|%|]  de dano de {VALUE1} "
       }
     ],
-    "Description": "+#% Físico de dano",
-    "DescriptionClean": "Físico de dano"
+    "Description": "+#%  de dano de Físico ",
+    "DescriptionClean": "de dano de Físico"
   },
   {
     "IdSno": "1862361;1938716;1939857;2064632;2333271;577075",
@@ -6998,11 +6998,11 @@
         "LocalisationId": "Damage_Type_Percent_Bonus",
         "LocalisationParameter": 4,
         "LocalisationAttributeFormulaValue": "0",
-        "Localisation": "+[{VALUE2}*100|%|] {VALUE1} de dano"
+        "Localisation": "+[{VALUE2}*100|%|]  de dano de {VALUE1} "
       }
     ],
-    "Description": "+#% Veneno de dano",
-    "DescriptionClean": "Veneno de dano"
+    "Description": "+#%  de dano de Veneno ",
+    "DescriptionClean": "de dano de Veneno"
   },
   {
     "IdSno": "1862363;1938718;1939859;2113216;577079",
@@ -7048,11 +7048,11 @@
         "LocalisationId": "Damage_Type_Percent_Bonus",
         "LocalisationParameter": 5,
         "LocalisationAttributeFormulaValue": "0",
-        "Localisation": "+[{VALUE2}*100|%|] {VALUE1} de dano"
+        "Localisation": "+[{VALUE2}*100|%|]  de dano de {VALUE1} "
       }
     ],
-    "Description": "+#% Sombrio de dano",
-    "DescriptionClean": "Sombrio de dano"
+    "Description": "+#%  de dano de Sombrio ",
+    "DescriptionClean": "de dano de Sombrio"
   },
   {
     "IdSno": "1321856;1862109;1937177;1939757",
@@ -10762,19 +10762,25 @@
     "DescriptionClean": "de chance de Golpe de Sorte com uma barreira ativa"
   },
   {
-    "IdSno": "2665415",
-    "IdName": "LuckyHit_Dot_Poison",
+    "IdSno": "1936580;1938955;1940099;2665415",
+    "IdName": "LuckyHit_Dot_Poison;Tempered_Generic_LuckyHit_FlatDamage_ElementalSurge_Poison_Tier1;Tempered_Generic_LuckyHit_FlatDamage_ElementalSurge_Poison_Tier2;Tempered_Generic_LuckyHit_FlatDamage_ElementalSurge_Poison_Tier3",
     "IdSnoList": [
+      "1936580",
+      "1938955",
+      "1940099",
       "2665415"
     ],
     "IdNameList": [
-      "LuckyHit_Dot_Poison"
+      "LuckyHit_Dot_Poison",
+      "Tempered_Generic_LuckyHit_FlatDamage_ElementalSurge_Poison_Tier1",
+      "Tempered_Generic_LuckyHit_FlatDamage_ElementalSurge_Poison_Tier2",
+      "Tempered_Generic_LuckyHit_FlatDamage_ElementalSurge_Poison_Tier3"
     ],
     "TuningPrisms": [],
     "AffixType": 2,
     "Category": -1,
     "Flags": 1028,
-    "IsTemperingAvailable": false,
+    "IsTemperingAvailable": true,
     "MagicType": 0,
     "AllowedForPlayerClass": [
       1,
@@ -10847,11 +10853,11 @@
         "LocalisationId": "Proc_Flat_Element_Damage_On_Hit",
         "LocalisationParameter": 1,
         "LocalisationAttributeFormulaValue": "",
-        "Localisation": "{c_label}Golpe de Sorte:{/c} Até 40% de chance de causar +[{VALUE2}|0|] de dano {VALUE1}"
+        "Localisation": "{c_label}Golpe de Sorte:{/c} Até 40% de chance de causar +[{VALUE2}|0|] de dano do tipo {VALUE1}"
       }
     ],
-    "Description": "Golpe de Sorte: Até 40% de chance de causar +# de dano Fogo",
-    "DescriptionClean": "Golpe de Sorte: Até 40 de chance de causar de dano Fogo"
+    "Description": "Golpe de Sorte: Até 40% de chance de causar +# de dano do tipo Fogo",
+    "DescriptionClean": "Golpe de Sorte: Até 40 de chance de causar de dano do tipo Fogo"
   },
   {
     "IdSno": "1320143",
@@ -13236,8 +13242,8 @@
     "DescriptionClean": "de redução de recarga de Tempestade"
   },
   {
-    "IdSno": "1829588;2602166;2626677;2662352;2675627;2678376;2679369;2679474;2679486;2679492;2679496;2687510;2687512",
-    "IdName": "RuneWord_All_Damage_100to130;RuneWord_All_Damage_35;RuneWord_All_Damage_40pct;RuneWord_All_Damage_50pct;RuneWord_All_Damage_62pct;RuneWord_All_Damage_75pct;Runeword_All_Damage_100pct;Runeword_All_Damage_200pct;Runeword_All_Damage_250to290pct;Runeword_All_Damage_80pct;S04_Damage_All;X2_Damage_All_Greater;X2_UBERUNIQUE_Damage_All",
+    "IdSno": "1829588;2602166;2626677;2662352;2675627;2678376;2679369;2679474;2679486;2679492;2679496;2687510;2687512;2700740",
+    "IdName": "RuneWord_All_Damage_100to130;RuneWord_All_Damage_35;RuneWord_All_Damage_40pct;RuneWord_All_Damage_50pct;RuneWord_All_Damage_62pct;RuneWord_All_Damage_75pct;Runeword_All_Damage_100pct;Runeword_All_Damage_200pct;Runeword_All_Damage_250to290pct;Runeword_All_Damage_80pct;S04_Damage_All;X2_Damage_All_Greater;X2_Transfiguration_DamageTypePercent_All;X2_UBERUNIQUE_Damage_All",
     "IdSnoList": [
       "1829588",
       "2602166",
@@ -13251,7 +13257,8 @@
       "2679492",
       "2679496",
       "2687510",
-      "2687512"
+      "2687512",
+      "2700740"
     ],
     "IdNameList": [
       "RuneWord_All_Damage_100to130",
@@ -13266,6 +13273,7 @@
       "Runeword_All_Damage_80pct",
       "S04_Damage_All",
       "X2_Damage_All_Greater",
+      "X2_Transfiguration_DamageTypePercent_All",
       "X2_UBERUNIQUE_Damage_All"
     ],
     "TuningPrisms": [
@@ -13611,11 +13619,11 @@
         "LocalisationId": "Bucketed_Multiplicative_Damage_Type",
         "LocalisationParameter": 3,
         "LocalisationAttributeFormulaValue": "FloatRangeWithIntervalUniqueAffixPityBonus(SharedRandomFloat(), 10, .225, .275)",
-        "Localisation": "x[{VALUE2}*100|%|] {VALUE1} de multiplicador de dano"
+        "Localisation": "x[{VALUE2}*100|%|] de multiplicador de dano do tipo {VALUE1}"
       }
     ],
-    "Description": "x#% Gelo de multiplicador de dano",
-    "DescriptionClean": "x Gelo de multiplicador de dano"
+    "Description": "x#% de multiplicador de dano do tipo Gelo",
+    "DescriptionClean": "x de multiplicador de dano do tipo Gelo"
   },
   {
     "IdSno": "2558711;2602174;2686437",
@@ -13657,11 +13665,11 @@
         "LocalisationId": "Bucketed_Multiplicative_Damage_Type",
         "LocalisationParameter": 1,
         "LocalisationAttributeFormulaValue": "FloatRangeWithIntervalUniqueAffixPityBonus(SharedRandomFloat(), 10, .225, .275)",
-        "Localisation": "x[{VALUE2}*100|%|] {VALUE1} de multiplicador de dano"
+        "Localisation": "x[{VALUE2}*100|%|] de multiplicador de dano do tipo {VALUE1}"
       }
     ],
-    "Description": "x#% Fogo de multiplicador de dano",
-    "DescriptionClean": "x Fogo de multiplicador de dano"
+    "Description": "x#% de multiplicador de dano do tipo Fogo",
+    "DescriptionClean": "x de multiplicador de dano do tipo Fogo"
   },
   {
     "IdSno": "2558719;2602177;2686447",
@@ -13703,11 +13711,11 @@
         "LocalisationId": "Bucketed_Multiplicative_Damage_Type",
         "LocalisationParameter": 6,
         "LocalisationAttributeFormulaValue": "FloatRangeWithIntervalUniqueAffixPityBonus(SharedRandomFloat(), 10, .225, .275)",
-        "Localisation": "x[{VALUE2}*100|%|] {VALUE1} de multiplicador de dano"
+        "Localisation": "x[{VALUE2}*100|%|] de multiplicador de dano do tipo {VALUE1}"
       }
     ],
-    "Description": "x#% Sagrado de multiplicador de dano",
-    "DescriptionClean": "x Sagrado de multiplicador de dano"
+    "Description": "x#% de multiplicador de dano do tipo Sagrado",
+    "DescriptionClean": "x de multiplicador de dano do tipo Sagrado"
   },
   {
     "IdSno": "2558717;2602180;2678371",
@@ -13749,11 +13757,11 @@
         "LocalisationId": "Bucketed_Multiplicative_Damage_Type",
         "LocalisationParameter": 2,
         "LocalisationAttributeFormulaValue": "FloatRangeWithIntervalUniqueAffixPityBonus(SharedRandomFloat(), 10, .225, .275)",
-        "Localisation": "x[{VALUE2}*100|%|] {VALUE1} de multiplicador de dano"
+        "Localisation": "x[{VALUE2}*100|%|] de multiplicador de dano do tipo {VALUE1}"
       }
     ],
-    "Description": "x#% Eletricidade de multiplicador de dano",
-    "DescriptionClean": "x Eletricidade de multiplicador de dano"
+    "Description": "x#% de multiplicador de dano do tipo Eletricidade",
+    "DescriptionClean": "x de multiplicador de dano do tipo Eletricidade"
   },
   {
     "IdSno": "2558672;2602182;2686445",
@@ -13795,11 +13803,11 @@
         "LocalisationId": "Bucketed_Multiplicative_Damage_Type",
         "LocalisationParameter": 0,
         "LocalisationAttributeFormulaValue": "FloatRangeWithIntervalUniqueAffixPityBonus(SharedRandomFloat(), 10, .225, .275)",
-        "Localisation": "x[{VALUE2}*100|%|] {VALUE1} de multiplicador de dano"
+        "Localisation": "x[{VALUE2}*100|%|] de multiplicador de dano do tipo {VALUE1}"
       }
     ],
-    "Description": "x#% Físico de multiplicador de dano",
-    "DescriptionClean": "x Físico de multiplicador de dano"
+    "Description": "x#% de multiplicador de dano do tipo Físico",
+    "DescriptionClean": "x de multiplicador de dano do tipo Físico"
   },
   {
     "IdSno": "2558715;2602184;2686443",
@@ -13841,11 +13849,11 @@
         "LocalisationId": "Bucketed_Multiplicative_Damage_Type",
         "LocalisationParameter": 4,
         "LocalisationAttributeFormulaValue": "FloatRangeWithIntervalUniqueAffixPityBonus(SharedRandomFloat(), 10, .225, .275)",
-        "Localisation": "x[{VALUE2}*100|%|] {VALUE1} de multiplicador de dano"
+        "Localisation": "x[{VALUE2}*100|%|] de multiplicador de dano do tipo {VALUE1}"
       }
     ],
-    "Description": "x#% Veneno de multiplicador de dano",
-    "DescriptionClean": "x Veneno de multiplicador de dano"
+    "Description": "x#% de multiplicador de dano do tipo Veneno",
+    "DescriptionClean": "x de multiplicador de dano do tipo Veneno"
   },
   {
     "IdSno": "2558713;2602186;2686439",
@@ -13887,11 +13895,11 @@
         "LocalisationId": "Bucketed_Multiplicative_Damage_Type",
         "LocalisationParameter": 5,
         "LocalisationAttributeFormulaValue": "FloatRangeWithIntervalUniqueAffixPityBonus(SharedRandomFloat(), 10, .225, .275)",
-        "Localisation": "x[{VALUE2}*100|%|] {VALUE1} de multiplicador de dano"
+        "Localisation": "x[{VALUE2}*100|%|] de multiplicador de dano do tipo {VALUE1}"
       }
     ],
-    "Description": "x#% Sombrio de multiplicador de dano",
-    "DescriptionClean": "x Sombrio de multiplicador de dano"
+    "Description": "x#% de multiplicador de dano do tipo Sombrio",
+    "DescriptionClean": "x de multiplicador de dano do tipo Sombrio"
   },
   {
     "IdSno": "2676555",
@@ -14503,11 +14511,11 @@
         "LocalisationId": "Proc_Flat_Element_Damage_On_Hit",
         "LocalisationParameter": 2,
         "LocalisationAttributeFormulaValue": "",
-        "Localisation": "{c_label}Golpe de Sorte:{/c} Até 40% de chance de causar +[{VALUE2}|0|] de dano {VALUE1}"
+        "Localisation": "{c_label}Golpe de Sorte:{/c} Até 40% de chance de causar +[{VALUE2}|0|] de dano do tipo {VALUE1}"
       }
     ],
-    "Description": "Golpe de Sorte: Até 40% de chance de causar +# de dano Eletricidade",
-    "DescriptionClean": "Golpe de Sorte: Até 40 de chance de causar de dano Eletricidade"
+    "Description": "Golpe de Sorte: Até 40% de chance de causar +# de dano do tipo Eletricidade",
+    "DescriptionClean": "Golpe de Sorte: Até 40 de chance de causar de dano do tipo Eletricidade"
   },
   {
     "IdSno": "2062988;2619816;2624427;2677236",
@@ -14589,11 +14597,11 @@
         "LocalisationId": "Resource_Regen_Per_Second",
         "LocalisationParameter": 3,
         "LocalisationAttributeFormulaValue": "15",
-        "Localisation": "[{VALUE2}|~|] {VALUE1} de regeneração"
+        "Localisation": "[{VALUE2}|~|] de regeneração de {VALUE1}"
       }
     ],
-    "Description": "# Energia de regeneração",
-    "DescriptionClean": "Energia de regeneração"
+    "Description": "# de regeneração de Energia",
+    "DescriptionClean": "de regeneração de Energia"
   },
   {
     "IdSno": "1924666;2678993",
@@ -14630,11 +14638,11 @@
         "LocalisationId": "Resource_Regen_Per_Second",
         "LocalisationParameter": 6,
         "LocalisationAttributeFormulaValue": "15",
-        "Localisation": "[{VALUE2}|~|] {VALUE1} de regeneração"
+        "Localisation": "[{VALUE2}|~|] de regeneração de {VALUE1}"
       }
     ],
-    "Description": "# Essência de regeneração",
-    "DescriptionClean": "Essência de regeneração"
+    "Description": "# de regeneração de Essência",
+    "DescriptionClean": "de regeneração de Essência"
   },
   {
     "IdSno": "2520249;2686520",
@@ -14671,11 +14679,11 @@
         "LocalisationId": "Resource_Regen_Per_Second",
         "LocalisationParameter": 9,
         "LocalisationAttributeFormulaValue": "15",
-        "Localisation": "[{VALUE2}|~|] {VALUE1} de regeneração"
+        "Localisation": "[{VALUE2}|~|] de regeneração de {VALUE1}"
       }
     ],
-    "Description": "# Fé de regeneração",
-    "DescriptionClean": "Fé de regeneração"
+    "Description": "# de regeneração de Fé",
+    "DescriptionClean": "de regeneração de Fé"
   },
   {
     "IdSno": "1924664;2211386;2592919;2678950",
@@ -14716,11 +14724,11 @@
         "LocalisationId": "Resource_Regen_Per_Second",
         "LocalisationParameter": 1,
         "LocalisationAttributeFormulaValue": "15",
-        "Localisation": "[{VALUE2}|~|] {VALUE1} de regeneração"
+        "Localisation": "[{VALUE2}|~|] de regeneração de {VALUE1}"
       }
     ],
-    "Description": "# Fúria de regeneração",
-    "DescriptionClean": "Fúria de regeneração"
+    "Description": "# de regeneração de Fúria",
+    "DescriptionClean": "de regeneração de Fúria"
   },
   {
     "IdSno": "1924662;2678945",
@@ -14757,11 +14765,11 @@
         "LocalisationId": "Resource_Regen_Per_Second",
         "LocalisationParameter": 0,
         "LocalisationAttributeFormulaValue": "15",
-        "Localisation": "[{VALUE2}|~|] {VALUE1} de regeneração"
+        "Localisation": "[{VALUE2}|~|] de regeneração de {VALUE1}"
       }
     ],
-    "Description": "# Mana de regeneração",
-    "DescriptionClean": "Mana de regeneração"
+    "Description": "# de regeneração de Mana",
+    "DescriptionClean": "de regeneração de Mana"
   },
   {
     "IdSno": "1924659;2678939;2678947",
@@ -14800,11 +14808,11 @@
         "LocalisationId": "Resource_Regen_Per_Second",
         "LocalisationParameter": 5,
         "LocalisationAttributeFormulaValue": "15",
-        "Localisation": "[{VALUE2}|~|] {VALUE1} de regeneração"
+        "Localisation": "[{VALUE2}|~|] de regeneração de {VALUE1}"
       }
     ],
-    "Description": "# Espírito de regeneração",
-    "DescriptionClean": "Espírito de regeneração"
+    "Description": "# de regeneração de Espírito",
+    "DescriptionClean": "de regeneração de Espírito"
   },
   {
     "IdSno": "2012489;2678952",
@@ -14841,11 +14849,11 @@
         "LocalisationId": "Resource_Regen_Per_Second",
         "LocalisationParameter": 7,
         "LocalisationAttributeFormulaValue": "15",
-        "Localisation": "[{VALUE2}|~|] {VALUE1} de regeneração"
+        "Localisation": "[{VALUE2}|~|] de regeneração de {VALUE1}"
       }
     ],
-    "Description": "# Vigor de regeneração",
-    "DescriptionClean": "Vigor de regeneração"
+    "Description": "# de regeneração de Vigor",
+    "DescriptionClean": "de regeneração de Vigor"
   },
   {
     "IdSno": "2532220;2686522",
@@ -14882,11 +14890,11 @@
         "LocalisationId": "Resource_Regen_Per_Second",
         "LocalisationParameter": 10,
         "LocalisationAttributeFormulaValue": "15",
-        "Localisation": "[{VALUE2}|~|] {VALUE1} de regeneração"
+        "Localisation": "[{VALUE2}|~|] de regeneração de {VALUE1}"
       }
     ],
-    "Description": "# Ira de regeneração",
-    "DescriptionClean": "Ira de regeneração"
+    "Description": "# de regeneração de Ira",
+    "DescriptionClean": "de regeneração de Ira"
   },
   {
     "IdSno": "2678616;2686423",
@@ -23173,11 +23181,11 @@
         "LocalisationId": "Proc_Flat_Element_Damage_On_Hit",
         "LocalisationParameter": 3,
         "LocalisationAttributeFormulaValue": "",
-        "Localisation": "{c_label}Golpe de Sorte:{/c} Até 40% de chance de causar +[{VALUE2}|0|] de dano {VALUE1}"
+        "Localisation": "{c_label}Golpe de Sorte:{/c} Até 40% de chance de causar +[{VALUE2}|0|] de dano do tipo {VALUE1}"
       }
     ],
-    "Description": "Golpe de Sorte: Até 40% de chance de causar +# de dano Gelo",
-    "DescriptionClean": "Golpe de Sorte: Até 40 de chance de causar de dano Gelo"
+    "Description": "Golpe de Sorte: Até 40% de chance de causar +# de dano do tipo Gelo",
+    "DescriptionClean": "Golpe de Sorte: Até 40 de chance de causar de dano do tipo Gelo"
   },
   {
     "IdSno": "2592695",
@@ -23756,11 +23764,11 @@
         "LocalisationId": "Proc_Flat_Element_Damage_On_Hit",
         "LocalisationParameter": 6,
         "LocalisationAttributeFormulaValue": "",
-        "Localisation": "{c_label}Golpe de Sorte:{/c} Até 40% de chance de causar +[{VALUE2}|0|] de dano {VALUE1}"
+        "Localisation": "{c_label}Golpe de Sorte:{/c} Até 40% de chance de causar +[{VALUE2}|0|] de dano do tipo {VALUE1}"
       }
     ],
-    "Description": "Golpe de Sorte: Até 40% de chance de causar +# de dano Sagrado",
-    "DescriptionClean": "Golpe de Sorte: Até 40 de chance de causar de dano Sagrado"
+    "Description": "Golpe de Sorte: Até 40% de chance de causar +# de dano do tipo Sagrado",
+    "DescriptionClean": "Golpe de Sorte: Até 40 de chance de causar de dano do tipo Sagrado"
   },
   {
     "IdSno": "1936572;1938952;1940097;2546466;2619752;2619866",
@@ -23805,34 +23813,28 @@
         "LocalisationId": "Proc_Flat_Element_Damage_On_Hit",
         "LocalisationParameter": 0,
         "LocalisationAttributeFormulaValue": "",
-        "Localisation": "{c_label}Golpe de Sorte:{/c} Até 40% de chance de causar +[{VALUE2}|0|] de dano {VALUE1}"
+        "Localisation": "{c_label}Golpe de Sorte:{/c} Até 40% de chance de causar +[{VALUE2}|0|] de dano do tipo {VALUE1}"
       }
     ],
-    "Description": "Golpe de Sorte: Até 40% de chance de causar +# de dano Físico",
-    "DescriptionClean": "Golpe de Sorte: Até 40 de chance de causar de dano Físico"
+    "Description": "Golpe de Sorte: Até 40% de chance de causar +# de dano do tipo Físico",
+    "DescriptionClean": "Golpe de Sorte: Até 40 de chance de causar de dano do tipo Físico"
   },
   {
-    "IdSno": "1936580;1938955;1940099;2619754;2619868",
-    "IdName": "Talisman_Charm_LuckyHit_FlatDamage_ElementalSurge_Poison;Talisman_Charm_LuckyHit_FlatDamage_ElementalSurge_Poison_MagicOnly;Tempered_Generic_LuckyHit_FlatDamage_ElementalSurge_Poison_Tier1;Tempered_Generic_LuckyHit_FlatDamage_ElementalSurge_Poison_Tier2;Tempered_Generic_LuckyHit_FlatDamage_ElementalSurge_Poison_Tier3",
+    "IdSno": "2619754;2619868",
+    "IdName": "Talisman_Charm_LuckyHit_FlatDamage_ElementalSurge_Poison;Talisman_Charm_LuckyHit_FlatDamage_ElementalSurge_Poison_MagicOnly",
     "IdSnoList": [
-      "1936580",
-      "1938955",
-      "1940099",
       "2619754",
       "2619868"
     ],
     "IdNameList": [
       "Talisman_Charm_LuckyHit_FlatDamage_ElementalSurge_Poison",
-      "Talisman_Charm_LuckyHit_FlatDamage_ElementalSurge_Poison_MagicOnly",
-      "Tempered_Generic_LuckyHit_FlatDamage_ElementalSurge_Poison_Tier1",
-      "Tempered_Generic_LuckyHit_FlatDamage_ElementalSurge_Poison_Tier2",
-      "Tempered_Generic_LuckyHit_FlatDamage_ElementalSurge_Poison_Tier3"
+      "Talisman_Charm_LuckyHit_FlatDamage_ElementalSurge_Poison_MagicOnly"
     ],
     "TuningPrisms": [],
     "AffixType": 0,
     "Category": -1,
     "Flags": 1796,
-    "IsTemperingAvailable": true,
+    "IsTemperingAvailable": false,
     "MagicType": 0,
     "AllowedForPlayerClass": [
       1,
@@ -23852,11 +23854,11 @@
         "LocalisationId": "Proc_Flat_Element_Damage_On_Hit",
         "LocalisationParameter": 4,
         "LocalisationAttributeFormulaValue": "",
-        "Localisation": "{c_label}Golpe de Sorte:{/c} Até 40% de chance de causar +[{VALUE2}|0|] de dano {VALUE1}"
+        "Localisation": "{c_label}Golpe de Sorte:{/c} Até 40% de chance de causar +[{VALUE2}|0|] de dano do tipo {VALUE1}"
       }
     ],
-    "Description": "Golpe de Sorte: Até 40% de chance de causar +# de dano Veneno",
-    "DescriptionClean": "Golpe de Sorte: Até 40 de chance de causar de dano Veneno"
+    "Description": "Golpe de Sorte: Até 40% de chance de causar +# de dano do tipo Veneno",
+    "DescriptionClean": "Golpe de Sorte: Até 40 de chance de causar de dano do tipo Veneno"
   },
   {
     "IdSno": "1936582;1938957;1940102;2373218;2619756;2619870",
@@ -23901,11 +23903,11 @@
         "LocalisationId": "Proc_Flat_Element_Damage_On_Hit",
         "LocalisationParameter": 5,
         "LocalisationAttributeFormulaValue": "",
-        "Localisation": "{c_label}Golpe de Sorte:{/c} Até 40% de chance de causar +[{VALUE2}|0|] de dano {VALUE1}"
+        "Localisation": "{c_label}Golpe de Sorte:{/c} Até 40% de chance de causar +[{VALUE2}|0|] de dano do tipo {VALUE1}"
       }
     ],
-    "Description": "Golpe de Sorte: Até 40% de chance de causar +# de dano Sombrio",
-    "DescriptionClean": "Golpe de Sorte: Até 40 de chance de causar de dano Sombrio"
+    "Description": "Golpe de Sorte: Até 40% de chance de causar +# de dano do tipo Sombrio",
+    "DescriptionClean": "Golpe de Sorte: Até 40 de chance de causar de dano do tipo Sombrio"
   },
   {
     "IdSno": "1862312;1938959;1940104;2617981;2617985;2617987;2619832;2619872",
@@ -33037,11 +33039,11 @@
         "LocalisationId": "Damage_Type_Percent_Bonus",
         "LocalisationParameter": 6,
         "LocalisationAttributeFormulaValue": "0",
-        "Localisation": "+[{VALUE2}*100|%|] {VALUE1} de dano"
+        "Localisation": "+[{VALUE2}*100|%|]  de dano de {VALUE1} "
       }
     ],
-    "Description": "+#% Sagrado de dano",
-    "DescriptionClean": "Sagrado de dano"
+    "Description": "+#%  de dano de Sagrado ",
+    "DescriptionClean": "de dano de Sagrado"
   },
   {
     "IdSno": "1862334;1938729;1939867",

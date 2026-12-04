@@ -570,23 +570,34 @@ namespace D4Companion.Services
                         string json = File.ReadAllText(fileName);
                         if (!string.IsNullOrWhiteSpace(json))
                         {
-                            MaxrollBuildJson? maxrollBuildJson = JsonSerializer.Deserialize<MaxrollBuildJson>(json);
-                            if (maxrollBuildJson != null)
+                            try
                             {
-                                MaxrollBuildDataJson? maxrollBuildDataJson = null;
-                                maxrollBuildDataJson = JsonSerializer.Deserialize<MaxrollBuildDataJson>(maxrollBuildJson.Data);
-                                if (maxrollBuildDataJson != null)
+                                MaxrollBuildJson? maxrollBuildJson = JsonSerializer.Deserialize<MaxrollBuildJson>(json);
+                                if (maxrollBuildJson != null)
                                 {
-                                    MaxrollBuild maxrollBuild = new MaxrollBuild
+                                    MaxrollBuildDataJson? maxrollBuildDataJson = null;
+                                    maxrollBuildDataJson = JsonSerializer.Deserialize<MaxrollBuildDataJson>(maxrollBuildJson.Data);
+                                    if (maxrollBuildDataJson != null)
                                     {
-                                        Data = maxrollBuildDataJson,
-                                        Date = maxrollBuildJson.Date,
-                                        Id = maxrollBuildJson.Id,
-                                        Name = maxrollBuildJson.Name
-                                    };
+                                        MaxrollBuild maxrollBuild = new MaxrollBuild
+                                        {
+                                            Data = maxrollBuildDataJson,
+                                            Date = maxrollBuildJson.Date,
+                                            Id = maxrollBuildJson.Id,
+                                            Name = maxrollBuildJson.Name
+                                        };
 
-                                    MaxrollBuilds.Add(maxrollBuild);
+                                        MaxrollBuilds.Add(maxrollBuild);
+                                    }
                                 }
+                            }
+                            catch (Exception)
+                            {
+                                _logger.LogWarning($"{MethodBase.GetCurrentMethod()?.Name}: Skipped invalid build: {fileName}.");
+                                WeakReferenceMessenger.Default.Send(new WarningOccurredMessage(new WarningOccurredMessageParams
+                                {
+                                    Message = $"Skipped invalid build: {fileName}."
+                                }));
                             }
                         }
                     }

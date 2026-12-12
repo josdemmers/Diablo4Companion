@@ -1107,52 +1107,10 @@ namespace D4Companion.Services
                 // Assume index 3 always contains the build data.
                 var jsonAsString = JsonSerializer.Serialize(infinityBuildsRootJson[3]);
                 InfinityBuildsContainerJson? infinityBuildsContainerJson = JsonSerializer.Deserialize<InfinityBuildsContainerJson>(jsonAsString, deserializeOptions);
-
-                // Case 1: InfinityBuildsContainerJson:
-                // - Id: Empty string
-                // - Children: Has entries
-                // - Build.Id: Empty string
-                // e.g.
-                // - builds/ring-of-firekuna-firewall-sorcerer-CgdbhQ5e4V
-
-                // Case 2: InfinityBuildsContainerJson:
-                // - Id: Empty string
-                // - Children: Has entries. With another list of nested children.
-                // - Build.Id: Empty string
-                // e.g.
-                // - builds/Sz-tad15Mr
-
-                // Case 1
-                if (string.IsNullOrWhiteSpace(infinityBuildsContainerJson?.Id) &&
-                    infinityBuildsContainerJson?.Children.Count > 0 &&
-                    string.IsNullOrWhiteSpace(infinityBuildsContainerJson.Build.Id))
-                {
-                    jsonAsString = string.Empty;
-                    for (int i = 0; i < infinityBuildsContainerJson?.Children.Count; i++)
-                    {
-                        jsonAsString = JsonSerializer.Serialize(infinityBuildsContainerJson?.Children[i]);
-                        if (jsonAsString.Contains("shareSlug")) break;
-                        jsonAsString = string.Empty;
-                    }                    
-                }
-
-                // Case 2
-                infinityBuildsContainerJson = JsonSerializer.Deserialize<InfinityBuildsContainerJson>(jsonAsString, deserializeOptions);
-                if (infinityBuildsContainerJson?.Children.Count > 0)
-                {
-                    for (int i = 0; i < infinityBuildsContainerJson?.Children.Count; i++)
-                    {
-                        jsonAsString = JsonSerializer.Serialize(infinityBuildsContainerJson?.Children[i]);
-                        if (jsonAsString.Contains("shareSlug")) break;
-                        jsonAsString = string.Empty;
-                    }
-                }
-
-                InfinityBuildsWrapperJson? infinityBuildsWrapperJson = JsonSerializer.Deserialize<InfinityBuildsWrapperJson>(jsonAsString, deserializeOptions);
-                if (infinityBuildsWrapperJson == null) return;
+                if (infinityBuildsContainerJson == null) return;                
 
                 InfinityBuildsBuildJson infinityBuildsBuildJson = new InfinityBuildsBuildJson();
-                infinityBuildsBuildJson = infinityBuildsWrapperJson.Build;
+                infinityBuildsBuildJson = infinityBuildsContainerJson.Data.Build;
 
                 InfinityBuildsBuild infinityBuildsBuild = new InfinityBuildsBuild
                 {

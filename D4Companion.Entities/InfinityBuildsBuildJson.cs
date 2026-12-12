@@ -7,17 +7,20 @@ namespace D4Companion.Entities
 {
     public class InfinityBuildsContainerJson
     {
-        [JsonPropertyName("id")]
-        public string Id { get; set; } = string.Empty;
+        //[JsonPropertyName("id")]
+        //public string Id { get; set; } = string.Empty;
 
-        [JsonPropertyName("children")]
-        public List<object> Children { get; set; } = [];
+        //[JsonPropertyName("children")]
+        //public List<object> Children { get; set; } = [];
 
-        [JsonPropertyName("build")]
-        public InfinityBuildsBuildJson Build { get; set; } = new();
+        //[JsonPropertyName("build")]
+        //public InfinityBuildsBuildJson Build { get; set; } = new();
+
+        [JsonPropertyName("data")]
+        public InfinityBuildsDataJson Data { get; set; } = new();
     }
 
-    public class InfinityBuildsWrapperJson
+    public class InfinityBuildsDataJson
     {
         [JsonPropertyName("build")]
         public InfinityBuildsBuildJson Build { get; set; } = new();

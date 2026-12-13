@@ -328,7 +328,10 @@ namespace D4Companion.SystemPresets.ViewModels
                     ((RelayCommand)AddSelectedIconTypeCommand).NotifyCanExecuteChanged();
                 });
 
-                SelectedIconTypeEdit = new IconTypeVM(SelectedSystemPreset.IconTypes.First());
+                if (_selectedSystemPreset != null)
+                {
+                    SelectedIconTypeEdit = new IconTypeVM(SelectedSystemPreset.IconTypes.First());
+                }                
             }
         }
 
@@ -469,7 +472,7 @@ namespace D4Companion.SystemPresets.ViewModels
         private void ApplySelectedIconTypeChangesExecute()
         {
             // Update ScreenshotFileNameIndex
-            string currentFileNameIndex = Path.GetFileName(SelectedScreenshot).Split("_")[2];
+            string currentFileNameIndex = Path.GetFileName(SelectedScreenshot).Split("_")[^2];
             if (!currentFileNameIndex.Equals(ScreenshotFileNameIndex))
             {
                 string oldScreenshot = SelectedScreenshot;
@@ -873,7 +876,7 @@ namespace D4Companion.SystemPresets.ViewModels
             }
             try
             {
-                ScreenshotFileNameIndex = Path.GetFileName(SelectedScreenshot).Split("_")[2];
+                ScreenshotFileNameIndex = Path.GetFileName(SelectedScreenshot).Split("_")[^2];
 
                 using (var stream = new FileStream(SelectedScreenshot, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
                 {

@@ -193,7 +193,7 @@ namespace D4Companion.SystemPresets.Services
                 .ToList();
             if (screenshots.Count > 0)
             {
-                indexAsString = screenshots[screenshots.Count - 1]!.Split("_")[2];
+                indexAsString = screenshots[screenshots.Count - 1]!.Split("_")[^2];
                 index = int.Parse(indexAsString) + 1;
                 indexAsString = index.ToString("D3");
             }

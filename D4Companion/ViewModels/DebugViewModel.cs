@@ -323,6 +323,8 @@ namespace D4Companion.ViewModels
             set
             {
                 _settingsManager.Settings.ThresholdMin = value;
+                // Changing the threshold manually means the user wants to control it.
+                _settingsManager.Settings.IsAutoThresholdEnabled = false;
                 OnPropertyChanged(nameof(ThresholdMin));
 
                 _settingsManager.SaveSettings();

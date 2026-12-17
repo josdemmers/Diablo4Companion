@@ -29,6 +29,12 @@ namespace D4Companion.Services
         private Image<Bgr, byte>? _currentScreenTooltip;
         private Image<Gray, byte>? _currentScreenTooltipFilter;
         private Image<Gray, byte>? _currentScreenTooltipGray;
+        private string _lastTooltipDiagnostics = string.Empty;
+        private const int ThresholdSweepCacheMs = 1500;
+        private const int MinSweepThreshold = 40;
+        private const int MaxSweepThreshold = 110;
+        private readonly Dictionary<string, int> _lastBestThreshold = new();
+        private readonly Dictionary<string, (Rectangle Area, int Configured, int Threshold, int Score, DateTime Time)> _thresholdSweepCache = new();
         Dictionary<string, Image<Gray, byte>> _rawImageListItemAffixLocations = new Dictionary<string, Image<Gray, byte>>();
         Dictionary<string, Image<Gray, byte>> _rawImageListItemSplitterLocations = new Dictionary<string, Image<Gray, byte>>();
         private ItemTooltipDescriptor _currentTooltip = new ItemTooltipDescriptor();
@@ -506,6 +512,8 @@ namespace D4Companion.Services
 
                 _currentTooltip.PerformanceResults["Total"] = (int)elapsedMs;
 
+                LogTooltipDiagnostics();
+
                 WeakReferenceMessenger.Default.Send(new TooltipDataReadyMessage(new TooltipDataReadyMessageParams
                 {
                     Tooltip = _currentTooltip
@@ -522,6 +530,33 @@ namespace D4Companion.Services
             {
                 _logger.LogError(ex, MethodBase.GetCurrentMethod()?.Name);
             }
+        }
+
+        /// <summary>
+        /// Logs one line per distinct tooltip analysis result so intermittent detection failures can be traced without debug mode.
+        /// </summary>
+        private void LogTooltipDiagnostics()
+        {
+            string summary;
+            if (_currentTooltip.Location.IsEmpty)
+            {
+                summary = "Tooltip: none";
+            }
+            else
+            {
+                string splitters = string.Join(",", _currentTooltip.ItemSplitterLocations.Select(s => $"{s.Name.Replace("dot-splitter", "").Replace(".png", "")}@{s.Location.Y}"));
+                string ocrType = _currentTooltip.OcrResultItemType.Text.Replace("\r", " ").Replace("\n", " ").Trim();
+                if (ocrType.Length > 60) ocrType = ocrType[..60];
+                summary = $"Tooltip: {_currentTooltip.Location.Width}x{_currentTooltip.Location.Height}@{_currentTooltip.Location.X} | " +
+                    $"splitters[{splitters}] top={_currentTooltip.HasTooltipTopSplitter} | " +
+                    $"type='{_currentTooltip.ItemType}' rarity='{_currentTooltip.ItemRarity}' power={_currentTooltip.ItemPower} ocr='{ocrType}' | " +
+                    $"affixLocs={_currentTooltip.ItemAffixLocations.Count} affixes={_currentTooltip.ItemAffixes.Count} aspect={!_currentTooltip.ItemAspectLocation.IsEmpty}";
+            }
+
+            if (summary.Equals(_lastTooltipDiagnostics)) return;
+            _lastTooltipDiagnostics = summary;
+            string timings = string.Join(" ", _currentTooltip.PerformanceResults.Select(p => $"{p.Key}={p.Value}"));
+            _logger.LogDebug($"{summary} | ms: {timings}");
         }
 
         private static (double Similarity, Point Location) FindMatchTemplate(Image<Gray, byte> image, Image<Gray, byte> template)
@@ -845,35 +880,92 @@ namespace D4Companion.Services
 
         /// <summary>
         /// The ideal brightness threshold differs per PC (HDR, gamma, capture method) and per template type.
-        /// Tries a range of thresholds and keeps the one that finds the most distinct rows.
-        /// The configured threshold wins ties. Manually changing the threshold in the debug view disables this.
+        /// Searches the thresholds around the last working value for the one that finds the most distinct rows,
+        /// falling back to the full range when nothing is found. Manually changing the threshold in the debug view disables this.
         /// </summary>
         private List<T> SweepThreshold<T>(Func<int, List<T>> detect, Func<T, int> getY, string featureName)
         {
             int configured = _settingsManager.Settings.ThresholdMin;
-            var configuredResult = detect(configured);
-            if (!_settingsManager.Settings.IsAutoThresholdEnabled) return configuredResult;
+            if (!_settingsManager.Settings.IsAutoThresholdEnabled) return detect(configured);
 
             const int maxPlausibleMatches = 19;
             int Score(List<T> list) => list.Count == 0 || list.Count > maxPlausibleMatches ? 0 : list.Select(i => getY(i) / 4).Distinct().Count();
 
-            var best = configuredResult;
-            int bestScore = Score(configuredResult);
-            int bestThreshold = configured;
-
-            foreach (int threshold in Enumerable.Range(8, 15).Select(i => i * 5).Where(t => t != configured).OrderBy(t => Math.Abs(t - configured)))
+            // The same tooltip is processed many times per second. Reuse the threshold found by the last sweep
+            // for this tooltip area for a short time instead of sweeping every frame.
+            var tooltipArea = _currentTooltip.Location;
+            if (_thresholdSweepCache.TryGetValue(featureName, out var cached) &&
+                cached.Area == tooltipArea && cached.Configured == configured &&
+                (DateTime.UtcNow - cached.Time).TotalMilliseconds < ThresholdSweepCacheMs)
             {
-                var result = detect(threshold);
-                int score = Score(result);
-                if (score > bestScore)
+                var cachedResult = detect(cached.Threshold);
+                int cachedScore = Score(cachedResult);
+                if (cachedScore == cached.Score)
                 {
-                    best = result;
-                    bestScore = score;
-                    bestThreshold = threshold;
+                    return cachedScore == 0 && cachedResult.Count > maxPlausibleMatches ? new List<T>() : cachedResult;
                 }
             }
 
-            if (bestScore == 0) return configuredResult.Count > maxPlausibleMatches ? new List<T>() : configuredResult;
+            // Start from the threshold that worked last time on this PC and climb towards better neighbours.
+            // Only fall back to the full range when nothing plausible is found near the start.
+            int start = _lastBestThreshold.TryGetValue(featureName, out var last) ? last : configured;
+            var evaluated = new Dictionary<int, (List<T> Result, int Score)>();
+            (List<T> Result, int Score) Evaluate(int threshold)
+            {
+                if (!evaluated.TryGetValue(threshold, out var entry))
+                {
+                    var result = detect(threshold);
+                    entry = (result, Score(result));
+                    evaluated[threshold] = entry;
+                }
+                return entry;
+            }
+
+            int bestThreshold = start;
+            var (best, bestScore) = Evaluate(start);
+
+            if (bestScore > 0)
+            {
+                bool improved = true;
+                while (improved)
+                {
+                    improved = false;
+                    int center = bestThreshold;
+                    foreach (int threshold in new[] { center - 5, center + 5, center - 10, center + 10 }.Where(t => t >= MinSweepThreshold && t <= MaxSweepThreshold))
+                    {
+                        var (result, score) = Evaluate(threshold);
+                        if (score > bestScore)
+                        {
+                            best = result;
+                            bestScore = score;
+                            bestThreshold = threshold;
+                            improved = true;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                foreach (int threshold in Enumerable.Range(MinSweepThreshold / 5, (MaxSweepThreshold - MinSweepThreshold) / 5 + 1).Select(i => i * 5).OrderBy(t => Math.Abs(t - configured)))
+                {
+                    var (result, score) = Evaluate(threshold);
+                    if (score > bestScore)
+                    {
+                        best = result;
+                        bestScore = score;
+                        bestThreshold = threshold;
+                    }
+                }
+            }
+
+            if (bestScore > 0) _lastBestThreshold[featureName] = bestThreshold;
+            _thresholdSweepCache[featureName] = (tooltipArea, configured, bestScore == 0 ? configured : bestThreshold, bestScore, DateTime.UtcNow);
+
+            if (bestScore == 0)
+            {
+                var configuredResult = Evaluate(configured).Result;
+                return configuredResult.Count > maxPlausibleMatches ? new List<T>() : configuredResult;
+            }
 
             if (bestThreshold != configured)
             {

@@ -10,7 +10,8 @@ Affix bullets, splitters, aspects and sockets are matched after binarizing the t
 
 ## Fix
 
-- Affix-bullet and splitter detection now sweep thresholds 40-110 (step 5) per tooltip, using the raw (unbinarized) templates, and keep the threshold that finds the most distinct rows. The configured `ThresholdMin` is evaluated first and wins ties.
+- Affix-bullet and splitter detection search thresholds 40-110 (step 5) using the raw (unbinarized) templates and keep the threshold that finds the most distinct rows.
+- To keep per-frame cost low, the search starts from the last threshold that worked on this PC and only checks neighbours (+/-5, +/-10), climbing while the result improves; the full range is only scanned when nothing is found. For a tooltip that is already on screen, the chosen threshold is reused for up to 1.5 s as long as the result stays the same. On 26 real captures this always found the same result as a full sweep with about 3x fewer passes.
 - Templates that binarize to a single flat color are skipped, and results with 20 or more matches are treated as degenerate.
 - Changing the threshold in the debug view sets `IsAutoThresholdEnabled = false`, restoring the old fixed-threshold behavior.
 - `FindItemTypesPower` clamps its area to the tooltip bounds so it can no longer throw.

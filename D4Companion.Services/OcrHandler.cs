@@ -824,12 +824,17 @@ namespace D4Companion.Services
                 int y1 = int.Parse(m.Groups["y1"].ValueSpan);
                 int x2 = int.Parse(m.Groups["x2"].ValueSpan);
                 int y2 = int.Parse(m.Groups["y2"].ValueSpan);
+                string text = m.Groups["text"].Value.Trim();
+
+                // Skip noise such as the tooltip border ("|") or icon fragments. When grouped with real words
+                // they shift the line start and cause the item type line to be removed as an artifact.
+                if (x2 <= 3 || !System.Net.WebUtility.HtmlDecode(text).Any(char.IsLetterOrDigit)) continue;
 
                 words.Add(new HOcrWord
                 {
                     Id = m.Groups["id"].Value,
                     IdLine = string.Empty,
-                    Text = m.Groups["text"].Value.Trim(),
+                    Text = text,
                     X1 = x1,
                     Y1 = y1,
                     X2 = x2,

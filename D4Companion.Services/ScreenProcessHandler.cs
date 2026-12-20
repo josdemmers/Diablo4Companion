@@ -1354,6 +1354,7 @@ namespace D4Companion.Services
 
             var aspectMarker = sectionMarkers.Last();
             _currentTooltip.ItemAspectLocation = aspectMarker.Location;
+            _currentTooltip.ItemSetPowerLocations = sectionMarkers.Take(sectionMarkers.Count - 1).Select(a => a.Location).ToList();
             _currentTooltip.IsUniqueItem = aspectMarker.Name.Contains("_unique", StringComparison.OrdinalIgnoreCase) ||
                 aspectMarker.Name.Contains("_mythic", StringComparison.OrdinalIgnoreCase);
         }

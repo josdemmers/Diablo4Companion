@@ -1,4 +1,5 @@
-﻿using D4Companion.ViewModels;
+﻿using D4Companion.Controls;
+using D4Companion.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -27,6 +28,14 @@ namespace D4Companion.Views
             DataContext = App.Current.Services.GetRequiredService<DebugViewModel>();
 
             InitializeComponent();
+
+            PerformanceChart.Tooltip = new PointerTooltip();
+        }
+
+        private void PerformanceChart_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            // Only scroll the real-time graph while it is on screen.
+            (DataContext as DebugViewModel)?.SetPerformanceGraphActive((bool)e.NewValue);
         }
     }
 }

@@ -6,12 +6,8 @@ using D4Companion.Extensions;
 using D4Companion.Helpers;
 using D4Companion.Interfaces;
 using D4Companion.Messages;
-using LiveChartsCore;
 using LiveChartsCore.Defaults;
-using LiveChartsCore.SkiaSharpView;
-using LiveChartsCore.SkiaSharpView.Painting;
 using Microsoft.Extensions.Logging;
-using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -22,6 +18,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace D4Companion.ViewModels
 {
@@ -31,7 +28,13 @@ namespace D4Companion.ViewModels
         private readonly ISettingsManager _settingsManager;
 
         private int? _badgeCount = null;
-        private object _lockPerformanceResults = new();
+        private static readonly TimeSpan GraphWindow = TimeSpan.FromSeconds(60);
+        private static readonly TimeSpan GraphSeparatorStep = TimeSpan.FromSeconds(10);
+
+        private readonly DispatcherTimer _graphTimer;
+        private double[] _graphSeparators = Array.Empty<double>();
+        private double? _graphMinLimit = null;
+        private double? _graphMaxLimit = null;
         private OcrResultAffix _ocrResultAspect = new();
         private OcrResultItemType _ocrResultItemType = new();
         private OcrResult _ocrResultPower = new();
@@ -45,7 +48,7 @@ namespace D4Companion.ViewModels
         private BitmapSource? _processedScreenItemSocketLocations = null;
         private BitmapSource? _processedScreenItemSplitterLocations = null;
 
-        private Dictionary<string, ObservableCollection<ObservableValue>> _graphMappings = new();
+        private Dictionary<string, ObservableCollection<DateTimePoint>> _graphMappings = new();
         private ObservableCollection<OcrResultDescriptor> _ocrResultAffixes = new();
 
         // Start of Constructors region
@@ -80,6 +83,8 @@ namespace D4Companion.ViewModels
             TakeScreenshotCommand = new RelayCommand(TakeScreenshotExecute);
 
             // Init
+            _graphTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+            _graphTimer.Tick += (s, e) => UpdateGraphWindow();
             InitGraph();
         }
 
@@ -96,7 +101,9 @@ namespace D4Companion.ViewModels
         #region Properties
 
         public ObservableCollection<OcrResultDescriptor> OcrResultAffixes { get => _ocrResultAffixes; set => _ocrResultAffixes = value; }
-        public ObservableCollection<ISeries>? Series { get; set; } = new();
+        public ObservableCollection<PerformanceSeries> PerformanceSeries { get; } = new();
+        public object PerformanceSync { get; } = new();
+        public Func<DateTime, string> PerformanceLabelsFormatter { get; } = FormatGraphLabel;
 
         public ICommand ExportDebugImagesCommand { get; }
         public ICommand ReloadSystemPresetImagesCommand { get; }
@@ -233,9 +240,23 @@ namespace D4Companion.ViewModels
             }
         }
 
-        public LiveChartsCore.Measure.Margin? Margin { get; set; }
-        public LiveChartsCore.SkiaSharpView.Axis[]? XAxes { get; set; }
-        public LiveChartsCore.SkiaSharpView.Axis[]? YAxes { get; set; }
+        public double[] PerformanceSeparators
+        {
+            get => _graphSeparators;
+            set => SetProperty(ref _graphSeparators, value);
+        }
+
+        public double? PerformanceMinLimit
+        {
+            get => _graphMinLimit;
+            set => SetProperty(ref _graphMinLimit, value);
+        }
+
+        public double? PerformanceMaxLimit
+        {
+            get => _graphMaxLimit;
+            set => SetProperty(ref _graphMaxLimit, value);
+        }
 
         public BitmapSource? ProcessedScreenItemTooltip
         {
@@ -590,20 +611,22 @@ namespace D4Companion.ViewModels
         {
             var tooltipDataReadyMessageParams = message.Value;
 
-            Application.Current?.Dispatcher?.Invoke(() =>
+            var now = DateTime.Now;
+
+            // The chart reads the data under PerformanceSync (bound to its SyncContext),
+            // so the collections can be updated from this background thread.
+            lock (PerformanceSync)
             {
-                lock (_lockPerformanceResults)
+                foreach (var performanceResult in tooltipDataReadyMessageParams.Tooltip.PerformanceResults)
                 {
-                    foreach (var performanceResult in tooltipDataReadyMessageParams.Tooltip.PerformanceResults)
+                    if (_graphMappings.TryGetValue(performanceResult.Key, out var series))
                     {
-                        if (_graphMappings.TryGetValue(performanceResult.Key, out var series))
-                        {
-                            series.Add(new(performanceResult.Value));
-                            if (series.Count > 100) series.RemoveAt(0);
-                        }
+                        series.Add(new DateTimePoint(now, performanceResult.Value));
                     }
                 }
-            });
+
+                TrimGraphData(now);
+            }
         }
 
         private void ExportDebugImagesExecute()
@@ -712,7 +735,7 @@ namespace D4Companion.ViewModels
 
         private void ResetPerformceResultsExecute()
         {
-            lock(_lockPerformanceResults)
+            lock (PerformanceSync)
             {
                 foreach (var graphSeries in _graphMappings)
                 {
@@ -734,42 +757,98 @@ namespace D4Companion.ViewModels
 
         private void InitGraph()
         {
-            _graphMappings.Add("Total", new ObservableCollection<ObservableValue>());
-            _graphMappings.Add("Tooltip", new ObservableCollection<ObservableValue>());
-            _graphMappings.Add("ItemTypePower", new ObservableCollection<ObservableValue>());
-            _graphMappings.Add("AffixLocations", new ObservableCollection<ObservableValue>());
-            _graphMappings.Add("AspectLocations", new ObservableCollection<ObservableValue>());
-            _graphMappings.Add("SocketLocations", new ObservableCollection<ObservableValue>());
-            _graphMappings.Add("SplitterLocations", new ObservableCollection<ObservableValue>());
-            _graphMappings.Add("AffixAreas", new ObservableCollection<ObservableValue>());
-            _graphMappings.Add("AspectAreas", new ObservableCollection<ObservableValue>());
-            _graphMappings.Add("Affixes", new ObservableCollection<ObservableValue>());
-            _graphMappings.Add("Aspects", new ObservableCollection<ObservableValue>());
-
-            void AddSeries(string name, ObservableCollection<ObservableValue> values)
+            string[] stages =
             {
-                Series?.Add(new LineSeries<ObservableValue>
+                "Total", "Tooltip", "ItemTypePower", "AffixLocations", "AspectLocations", "SocketLocations",
+                "SplitterLocations", "AffixAreas", "AspectAreas", "Affixes", "Aspects"
+            };
+
+            foreach (var stage in stages)
+            {
+                var values = new ObservableCollection<DateTimePoint>();
+                _graphMappings.Add(stage, values);
+                PerformanceSeries.Add(new PerformanceSeries(stage, values));
+            }
+
+            UpdateGraphWindow();
+        }
+
+        /// <summary>
+        /// Starts or stops scrolling the graph. Only needed while the performance graph is visible.
+        /// </summary>
+        public void SetPerformanceGraphActive(bool isActive)
+        {
+            if (isActive)
+            {
+                UpdateGraphWindow();
+                _graphTimer.Start();
+            }
+            else
+            {
+                _graphTimer.Stop();
+            }
+        }
+
+        /// <summary>
+        /// Moves the visible window to [now - GraphWindow, now], so the graph keeps scrolling
+        /// even when no new tooltips are processed.
+        /// </summary>
+        private void UpdateGraphWindow()
+        {
+            var now = DateTime.Now;
+
+            lock (PerformanceSync)
+            {
+                TrimGraphData(now);
+
+                var steps = (int)(GraphWindow.Ticks / GraphSeparatorStep.Ticks);
+                var separators = new double[steps + 1];
+                for (int i = 0; i <= steps; i++)
                 {
-                    Name = name,
-                    Values = values,
-                    Fill = null,
-                    GeometryStroke = null,
-                    GeometryFill = null
-                });
-            }
+                    separators[i] = now.Ticks - (steps - i) * GraphSeparatorStep.Ticks;
+                }
 
-            foreach (var graphMapping in _graphMappings)
+                PerformanceSeparators = separators;
+                PerformanceMinLimit = (now - GraphWindow).Ticks;
+                PerformanceMaxLimit = now.Ticks;
+            }
+        }
+
+        /// <summary>
+        /// Removes points older than the graph window. Call while holding PerformanceSync.
+        /// </summary>
+        private void TrimGraphData(DateTime now)
+        {
+            var oldest = now - GraphWindow;
+
+            foreach (var series in _graphMappings.Values)
             {
-                AddSeries(graphMapping.Key, graphMapping.Value);
+                while (series.Count > 0 && series[0].DateTime < oldest)
+                {
+                    series.RemoveAt(0);
+                }
             }
+        }
 
-            XAxes = new[] { new Axis { LabelsPaint = new SolidColorPaint(new SKColor(100, 100, 100, 100)) } };
-            YAxes = new[] { new Axis { LabelsPaint = new SolidColorPaint(new SKColor(100, 100, 100, 100)) } };
+        private static string FormatGraphLabel(DateTime date)
+        {
+            var secsAgo = (DateTime.Now - date).TotalSeconds;
 
-            var auto = LiveChartsCore.Measure.Margin.Auto;
-            Margin = new(50, auto, 50, auto);
+            return secsAgo < 1 ? "now" : $"{secsAgo:N0}s ago";
         }
 
         #endregion
+    }
+
+    public class PerformanceSeries
+    {
+        public PerformanceSeries(string name, ObservableCollection<DateTimePoint> values)
+        {
+            Name = name;
+            Values = values;
+        }
+
+        public string Name { get; }
+        public ObservableCollection<DateTimePoint> Values { get; }
     }
 }

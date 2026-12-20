@@ -210,7 +210,8 @@
         </ScrollViewer>
 
         <mah:FlipView Grid.Row="0" Grid.Column="1"
-                      x:Name="FlipView1st" Height="Auto" Margin="0 0 0 0"                      
+                      x:Name="FlipView1st" Height="Auto" Margin="0 0 0 0"
+                      MouseHoverBorderEnabled="False"
                       CircularNavigation="True"
                       Background="{DynamicResource MahApps.Brushes.ThemeBackground}"
                       Foreground="{DynamicResource MahApps.Brushes.ThemeBackground}"
@@ -446,13 +447,43 @@
                                   BannerText="{loc:LocExtension rsCapPerformance}"
                                   BorderBrush="Black"
                                   BorderThickness="0">
-                    <lvc:CartesianChart              
+                    <lvc:CartesianChart x:Name="PerformanceChart"
                         Margin="0 30 0 30"
-                        Series="{Binding Series}"
-                        XAxes="{Binding XAxes}"
-                        YAxes="{Binding YAxes}"
-                        ZoomMode="X"
-                        DrawMargin="{Binding Margin}">
+                        SyncContext="{Binding PerformanceSync}"
+                        SeriesSource="{Binding PerformanceSeries}"
+                        LegendPosition="Right"
+                        TooltipPosition="Top"
+                        IsVisibleChanged="PerformanceChart_IsVisibleChanged">
+                        <lvc:CartesianChart.SeriesTemplate>
+                            <DataTemplate>
+                                <lvc:XamlLineSeries
+                                    SeriesName="{Binding Name}"
+                                    Values="{Binding Values}"
+                                    Fill="{x:Null}"
+                                    GeometryFill="{x:Null}"
+                                    GeometryStroke="{x:Null}"
+                                    LineSmoothness="0"/>
+                            </DataTemplate>
+                        </lvc:CartesianChart.SeriesTemplate>
+                        <lvc:CartesianChart.XAxes>
+                            <lvc:AxesCollection>
+                                <lvc:XamlDateTimeAxis
+                                    Interval="0:0:1"
+                                    DateFormatter="{Binding PerformanceLabelsFormatter}"
+                                    AnimationsSpeed="0"
+                                    MinLimit="{Binding PerformanceMinLimit}"
+                                    MaxLimit="{Binding PerformanceMaxLimit}"
+                                    CustomSeparators="{Binding PerformanceSeparators}"
+                                    SeparatorsPaint="{lvc:SolidColorPaint Color='3A3A3A'}"/>
+                            </lvc:AxesCollection>
+                        </lvc:CartesianChart.XAxes>
+                        <lvc:CartesianChart.YAxes>
+                            <lvc:AxesCollection>
+                                <lvc:XamlAxis
+                                    Name="ms"
+                                    MinLimit="0"/>
+                            </lvc:AxesCollection>
+                        </lvc:CartesianChart.YAxes>
                         <lvc:CartesianChart.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="Clear" Command="{Binding ResetPerformceResultsCommand}"/>

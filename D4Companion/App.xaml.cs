@@ -1,11 +1,18 @@
 ﻿using D4Companion.Interfaces;
 using D4Companion.Services;
 using D4Companion.ViewModels;
+using LiveChartsCore;
+using LiveChartsCore.Drawing;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
+using LiveChartsCore.Themes;
 using MahApps.Metro.Controls.Dialogs;
+using SkiaSharp;
 using Microsoft.Extensions.DependencyInjection;
 using NLog;
 using NLog.Extensions.Logging;
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -27,6 +34,8 @@ namespace D4Companion
         public App()
         {
             InitializeComponent();
+
+            ConfigureLiveCharts();
 
             Services = ConfigureServices();
         }
@@ -76,6 +85,39 @@ namespace D4Companion
         // Start of Methods region
 
         #region Methods
+
+        private static void ConfigureLiveCharts()
+        {
+            LiveCharts.Configure(config => config.AddDarkTheme(theme =>
+            {
+                // Runs after the dark theme's own initialization.
+                theme.OnInitialized(() =>
+                {
+                    // Match the MahApps Dark theme background (#252525).
+                    theme.VirtualBackroundColor = new LvcColor(0x25, 0x25, 0x25);
+
+                    // One distinct color per series, in performance graph order:
+                    // Total, Tooltip, ItemTypePower, AffixLocations, AspectLocations, SocketLocations,
+                    // SplitterLocations, AffixAreas, AspectAreas, Affixes, Aspects.
+                    theme.Colors = new[]
+                    {
+                        "#EF4444", "#38BDF8", "#2DD4BF", "#FBBF24", "#F472B6", "#A78BFA",
+                        "#A3E635", "#94A3B8", "#FB923C", "#F1F5F9", "#2563EB"
+                    }.Select(hex =>
+                    {
+                        var c = SKColor.Parse(hex);
+                        return new LvcColor(c.Red, c.Green, c.Blue, c.Alpha);
+                    }).ToArray();
+                });
+
+                // Subtle grid lines that fit the grey background.
+                theme.HasRuleForAxes(axis =>
+                {
+                    if (axis.SeparatorsPaint is not null)
+                        axis.SeparatorsPaint = new SolidColorPaint(new SKColor(0x3A, 0x3A, 0x3A), 1);
+                });
+            }));
+        }
 
         private static IServiceProvider ConfigureServices()
         {

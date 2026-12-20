@@ -4,7 +4,6 @@ using D4Companion.Entities;
 using D4Companion.Messages;
 using System;
 using System.Diagnostics;
-using System.Windows.Media.Imaging;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Dwm;
@@ -44,8 +43,6 @@ namespace D4Companion.ViewModels
         #region Events
 
         public event EventHandler? CloseRequest;
-        public event EventHandler<BitmapSource>? ScreenshotUpdated;
-        public event EventHandler<BitmapSource>? ScreenshotCreated;
 
         #endregion
 

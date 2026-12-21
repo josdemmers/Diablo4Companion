@@ -20,6 +20,8 @@ namespace D4Companion.Services
         private readonly ISettingsManager _settingsManager;
 
         private Bitmap? _currentScreen = null;
+        // Stored as nint so it can be volatile: written from the UI thread, read from the screen capture task.
+        private volatile nint _debugScreenWindowHandle = 0;
         private double _delayUpdateMouse = ScreenCaptureConstants.DelayMouse;
         private double _delayUpdateScreen = ScreenCaptureConstants.DefaultDelay;
         private bool _isEnabled = false;
@@ -41,6 +43,7 @@ namespace D4Companion.Services
 
             // Init messages
             WeakReferenceMessenger.Default.Register<ApplicationLoadedMessage>(this, HandleApplicationLoadedMessage);
+            WeakReferenceMessenger.Default.Register<DebugScreenChangedMessage>(this, HandleDebugScreenChangedMessage);
             WeakReferenceMessenger.Default.Register<TakeScreenshotRequestedMessage>(this, HandleScreencaptureSaveRequestedMessage);
             WeakReferenceMessenger.Default.Register<ToggleDebugLockScreencaptureKeyBindingMessage>(this, HandleToggleDebugLockScreencaptureKeyBindingMessage);
             WeakReferenceMessenger.Default.Register<ToggleOverlayMessage>(this, HandleToggleOverlayMessage);
@@ -63,6 +66,7 @@ namespace D4Companion.Services
 
         #region Properties
 
+        public bool IsDebugScreenOpen => _debugScreenWindowHandle != 0;
         public bool IsEnabled { get => _isEnabled; set => _isEnabled = value; }
         public bool IsScreencaptureLocked { get; private set; }
 
@@ -76,6 +80,17 @@ namespace D4Companion.Services
         {
             _ = StartMouseTask();
             _ = StartScreenTask();
+        }
+
+        private void HandleDebugScreenChangedMessage(object recipient, DebugScreenChangedMessage message)
+        {
+            var debugScreenChangedMessageParams = message.Value;
+
+            _debugScreenWindowHandle = (nint)debugScreenChangedMessageParams.WindowHandle;
+
+            _logger.LogInformation(IsDebugScreenOpen
+                ? $"Debug screen: {debugScreenChangedMessageParams.ImagePath ?? "no image loaded"}"
+                : "Debug screen inactive (closed or no image loaded).");
         }
 
         private void HandleScreencaptureSaveRequestedMessage(object recipient, TakeScreenshotRequestedMessage message)
@@ -167,19 +182,10 @@ namespace D4Companion.Services
             Process[] processes = new Process[0];
             Process[] processesGeForceNOW = new Process[0];
 
-            if (_settingsManager.Settings.DebugMode)
+            if (IsDebugScreenOpen)
             {
-                // Debug mode - using firefox
-                processes = Process.GetProcessesByName("firefox");
-                foreach (Process p in processes)
-                {
-                    windowHandle = (HWND)p.MainWindowHandle;
-                    if (p.MainWindowTitle.StartsWith("Screenshot"))
-                    {
-                        windowFound = true;
-                        break;
-                    }
-                }
+                // Debug mode - using the debug screen window
+                windowHandle = (HWND)_debugScreenWindowHandle;
             }
             else
             {
@@ -248,7 +254,6 @@ namespace D4Companion.Services
                     if (!IsScreencaptureLocked)
                     {
                         _currentScreen = _screenCapture.GetScreenCapture(windowHandle) ?? _currentScreen;
-                        //_currentScreen = new Bitmap("debug-path-to-image");
                     }
 
                     if (_isSaveScreenshotRequested)
@@ -288,26 +293,11 @@ namespace D4Companion.Services
             cursorInfo.cbSize = (uint)Marshal.SizeOf(cursorInfo);
             PInvoke.GetCursorInfo(ref cursorInfo);
 
-            //var monitor = PInvoke.User32.MonitorFromPoint(cursorInfo.ptScreenPos, PInvoke.User32.MonitorOptions.MONITOR_DEFAULTTONEAREST);
-            //var dpi = PInvoke.User32.GetDpiForMonitor(monitor, PInvoke.User32.MonitorDpiType.EFFECTIVE_DPI, out int dpiX, out int dpiY);
-            var dpi = PInvoke.GetDpiForSystem();
-            var dpiScaling = Math.Round(dpi / (double)96, 2);
-
-            string mouseCoordinates = $"X: {cursorInfo.ptScreenPos.X}, Y: {cursorInfo.ptScreenPos.Y}";
-            string mouseCoordinatesScaled = $"X: {(int)(cursorInfo.ptScreenPos.X / dpiScaling)}, Y: {(int)(cursorInfo.ptScreenPos.Y / dpiScaling)}";
-            string mouseCoordinatesWindow = $"X: {cursorInfo.ptScreenPos.X - _offsetLeft}, Y: {cursorInfo.ptScreenPos.Y - _offsetTop}";
-            string mouseCoordinatesWindowScaled = $"X: {(int)((cursorInfo.ptScreenPos.X - _offsetLeft) / dpiScaling)}, Y: {(int)((cursorInfo.ptScreenPos.Y - _offsetTop) / dpiScaling)}";
-
             WeakReferenceMessenger.Default.Send(new MouseUpdatedMessage(new MouseUpdatedMessageParams
             {
                 CoordsMouseX = cursorInfo.ptScreenPos.X - _offsetLeft,
                 CoordsMouseY = cursorInfo.ptScreenPos.Y - _offsetTop
             }));
-
-            //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}: {mouseCoordinates}");
-            //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}: {mouseCoordinatesScaled} (SCALED)");
-            //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}: {mouseCoordinatesWindow}");
-            //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}: {mouseCoordinatesWindowScaled} (SCALED)");
 
             _delayUpdateMouse = 100;
         }

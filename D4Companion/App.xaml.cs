@@ -148,6 +148,7 @@ namespace D4Companion
             // ViewModels
             services.AddTransient<AffixViewModel>();
             services.AddTransient<DashboardViewModel>();
+            services.AddTransient<DebugScreenWindowViewModel>();
             services.AddTransient<DebugViewModel>();
             services.AddTransient<LoggingViewModel>();
             services.AddTransient<MainWindowViewModel>();

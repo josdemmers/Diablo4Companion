@@ -1,0 +1,45 @@
+<Window x:Class="D4Companion.Views.DebugScreenWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:converters="clr-namespace:D4Companion.Converters"
+        xmlns:loc="clr-namespace:D4Companion.Localization;assembly=D4Companion.Localization"
+        mc:Ignorable="d"
+        Title="D4Companion - Debug screen"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        WindowStartupLocation="Manual"
+        ShowInTaskbar="True"
+        Background="Black"
+        AllowDrop="True"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        Width="800" Height="450"
+        SourceInitialized="Window_SourceInitialized"
+        Closed="Window_Closed"
+        PreviewMouseLeftButtonDown="Window_PreviewMouseLeftButtonDown"
+        DragOver="Window_DragOver"
+        Drop="Window_Drop">
+    <Grid>
+        <ScrollViewer x:Name="ImageScrollViewer"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto"
+                      Visibility="{Binding HasImage, Converter={x:Static converters:BooleanToVisibilityConverter.Instance}}">
+            <!-- Width and Height are set from code behind so one image pixel maps to one screen pixel. -->
+            <Image x:Name="DebugImage"
+                   Source="{Binding ImageSource}"
+                   Stretch="Fill"
+                   HorizontalAlignment="Left"
+                   VerticalAlignment="Top"
+                   RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+        </ScrollViewer>
+
+        <TextBlock HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Foreground="White"
+                   FontSize="16"
+                   Text="{loc:LocExtension rsCapDebugScreenPlaceholder}"
+                   Visibility="{Binding HasImage, Converter={x:Static converters:InverseBooleanToVisibilityConverter.Instance}}"/>
+    </Grid>
+</Window>

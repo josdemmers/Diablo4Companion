@@ -560,7 +560,8 @@ namespace D4Companion.Services
 
             // Create ROI for current tooltip
             int scanPosX = 0;
-            int scanWidth = (int)(_settingsManager.Settings.TooltipWidth * 2.5);
+            // Clamp the scan width so the ROI stays inside screens narrower than the scan area.
+            int scanWidth = Math.Min((int)(_settingsManager.Settings.TooltipWidth * 2.5), currentScreenBitmap.Width);
             int scanHeigth = (int)(currentScreenBitmap.Height * (_settingsManager.Settings.ScanHeight / 100.0));
             int scanPosY = currentScreenBitmap.Height - scanHeigth;
             scanPosX = Math.Max(0, _mouseCoordsX - (scanWidth / 2));
@@ -656,7 +657,7 @@ namespace D4Companion.Services
                     currentItemTooltipImage = _imageListItemTooltips[currentItemTooltip].Clone();
                 }
 
-                if (currentScreen.Width < currentItemTooltipImage.Width) return tooltip;
+                if (currentScreen.Width < currentItemTooltipImage.Width || currentScreen.Height < currentItemTooltipImage.Height) return tooltip;
 
                 var (similarity, location) = FindMatchTemplate(currentScreen, currentItemTooltipImage);
 

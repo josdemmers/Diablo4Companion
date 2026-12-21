@@ -14,7 +14,6 @@ namespace D4Companion.Entities
         public int AspectIconOffset { get; set; } = 50;
         public bool CheckForUpdates { get; set; } = true;
         public bool ControllerMode { get; set; } = false;
-        public bool DebugMode { get; set; } = false;
         public Color DefaultColorGreater { get; set; } = Colors.Green;
         public Color DefaultColorImplicit { get; set; } = Colors.Green;
         public Color DefaultColorNormal { get; set; } = Colors.Green;

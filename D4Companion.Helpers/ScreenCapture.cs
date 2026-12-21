@@ -93,6 +93,24 @@ namespace D4Companion.Helpers
             return bitmap;
         }
 
+        /// <summary>
+        /// Returns the work area (screen minus taskbar) of the monitor that contains most of the given window, in pixels.
+        /// </summary>
+        public static RECT? GetMonitorWorkArea(HWND windowHandle)
+        {
+            var monitor = PInvoke.MonitorFromWindow(windowHandle, MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST);
+            if (monitor.IsNull) return null;
+
+            unsafe
+            {
+                MONITORINFO info = new MONITORINFO();
+                info.cbSize = (uint)sizeof(MONITORINFO);
+                if (!PInvoke.GetMonitorInfo(monitor, &info)) return null;
+
+                return info.rcWork;
+            }
+        }
+
         public List<(string, BitmapSource?)> GetAllMonitorCapture()
         {
             var results = new List<(string, BitmapSource?)>();

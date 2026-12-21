@@ -6,11 +6,13 @@ using D4Companion.Extensions;
 using D4Companion.Helpers;
 using D4Companion.Interfaces;
 using D4Companion.Messages;
+using D4Companion.Views;
 using LiveChartsCore.Defaults;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -48,6 +50,7 @@ namespace D4Companion.ViewModels
         private BitmapSource? _processedScreenItemSocketLocations = null;
         private BitmapSource? _processedScreenItemSplitterLocations = null;
 
+        private DebugScreenWindow? _debugScreenWindow = null;
         private Dictionary<string, ObservableCollection<DateTimePoint>> _graphMappings = new();
         private ObservableCollection<OcrResultDescriptor> _ocrResultAffixes = new();
 
@@ -81,6 +84,9 @@ namespace D4Companion.ViewModels
             ReloadSystemPresetImagesCommand = new RelayCommand(ReloadSystemPresetImagesExecute);
             ResetPerformceResultsCommand = new RelayCommand(ResetPerformceResultsExecute);
             TakeScreenshotCommand = new RelayCommand(TakeScreenshotExecute);
+            LoadDebugScreenImageCommand = new RelayCommand(() => _debugScreenWindow?.ViewModel.LoadImageFromDialog(), () => IsDebugScreenOpen);
+            NextDebugScreenImageCommand = new RelayCommand(() => _debugScreenWindow?.ViewModel.LoadNextImage(), () => IsDebugScreenOpen);
+            PreviousDebugScreenImageCommand = new RelayCommand(() => _debugScreenWindow?.ViewModel.LoadPreviousImage(), () => IsDebugScreenOpen);
 
             // Init
             _graphTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
@@ -108,7 +114,33 @@ namespace D4Companion.ViewModels
         public ICommand ExportDebugImagesCommand { get; }
         public ICommand ReloadSystemPresetImagesCommand { get; }
         public ICommand ResetPerformceResultsCommand { get; }
-        public ICommand TakeScreenshotCommand { get; }        
+        public ICommand TakeScreenshotCommand { get; }
+        public RelayCommand LoadDebugScreenImageCommand { get; }
+        public RelayCommand NextDebugScreenImageCommand { get; }
+        public RelayCommand PreviousDebugScreenImageCommand { get; }
+
+        public string DebugScreenImageInfo => _debugScreenWindow?.ViewModel.ImageInfo ?? string.Empty;
+
+        // Debug screen controls are only shown to developers (DevMode in Config/Settings.json).
+        public bool IsDevModeEnabled => _settingsManager.Settings.DevMode;
+
+        public bool IsDebugScreenOpen
+        {
+            get => _debugScreenWindow != null;
+            set
+            {
+                if (value == IsDebugScreenOpen) return;
+
+                if (value)
+                {
+                    OpenDebugScreen();
+                }
+                else
+                {
+                    _debugScreenWindow?.Close();
+                }
+            }
+        }
 
         public int AffixAreaHeightOffsetTop
         {
@@ -754,6 +786,45 @@ namespace D4Companion.ViewModels
         // Start of Methods region
 
         #region Methods
+
+        private void OpenDebugScreen()
+        {
+            _debugScreenWindow = new DebugScreenWindow();
+            _debugScreenWindow.ViewModel.PropertyChanged += DebugScreenWindowViewModel_PropertyChanged;
+            _debugScreenWindow.Closed += DebugScreenWindow_Closed;
+            _debugScreenWindow.Show();
+
+            UpdateDebugScreenState();
+        }
+
+        private void DebugScreenWindow_Closed(object? sender, EventArgs e)
+        {
+            if (_debugScreenWindow != null)
+            {
+                _debugScreenWindow.ViewModel.PropertyChanged -= DebugScreenWindowViewModel_PropertyChanged;
+                _debugScreenWindow.Closed -= DebugScreenWindow_Closed;
+                _debugScreenWindow = null;
+            }
+
+            UpdateDebugScreenState();
+        }
+
+        private void DebugScreenWindowViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(DebugScreenWindowViewModel.ImageInfo))
+            {
+                OnPropertyChanged(nameof(DebugScreenImageInfo));
+            }
+        }
+
+        private void UpdateDebugScreenState()
+        {
+            OnPropertyChanged(nameof(IsDebugScreenOpen));
+            OnPropertyChanged(nameof(DebugScreenImageInfo));
+            LoadDebugScreenImageCommand.NotifyCanExecuteChanged();
+            NextDebugScreenImageCommand.NotifyCanExecuteChanged();
+            PreviousDebugScreenImageCommand.NotifyCanExecuteChanged();
+        }
 
         private void InitGraph()
         {

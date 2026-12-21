@@ -32,6 +32,47 @@
                       HorizontalContentAlignment="Stretch"
                       HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="0 0 0 0" Orientation="Vertical">
+
+                <StackPanel Orientation="Vertical" Margin="0 5 0 5" Background="#333333"
+                            Visibility="{Binding IsDevModeEnabled, Converter={x:Static converters:BooleanToVisibilityConverter.Instance}}">
+                    <StackPanel Orientation="Horizontal" Margin="0 5 0 0">
+                        <mah:ToggleSwitch
+                            Margin="0 0 0 0"
+                            IsOn="{Binding IsDebugScreenOpen, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            OffContent="{loc:LocExtension rsCapScreenshot}"
+                            OnContent="{loc:LocExtension rsCapScreenshot}"
+                            ToolTip="{loc:LocExtension rsTooltipDebugScreen}"/>
+
+                        <Button Margin="4 0 0 0" Height="25" Width="25"
+                                Style="{StaticResource MahApps.Styles.Button.Circle}"
+                                Command="{Binding LoadDebugScreenImageCommand}"
+                                ToolTip="{loc:LocExtension rsTooltipDebugScreenLoadImage}">
+                            <iconPacks:PackIconMaterial Height="15" Width="15" Kind="FolderOpenOutline" />
+                        </Button>
+
+                        <Button Margin="4 0 0 0" Height="25" Width="25"
+                                Style="{StaticResource MahApps.Styles.Button.Circle}"
+                                Command="{Binding PreviousDebugScreenImageCommand}"
+                                ToolTip="{loc:LocExtension rsTooltipDebugScreenPreviousImage}">
+                            <iconPacks:PackIconMaterial Height="15" Width="15" Kind="ChevronLeft" />
+                        </Button>
+
+                        <Button Margin="4 0 0 0" Height="25" Width="25"
+                                Style="{StaticResource MahApps.Styles.Button.Circle}"
+                                Command="{Binding NextDebugScreenImageCommand}"
+                                ToolTip="{loc:LocExtension rsTooltipDebugScreenNextImage}">
+                            <iconPacks:PackIconMaterial Height="15" Width="15" Kind="ChevronRight" />
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock Margin="0 2 0 5"
+                               MaxWidth="225"
+                               HorizontalAlignment="Left"
+                               TextTrimming="CharacterEllipsis"
+                               Text="{Binding DebugScreenImageInfo}"
+                               ToolTip="{Binding DebugScreenImageInfo}"/>
+                </StackPanel>
+                
                 <StackPanel Orientation="Horizontal">
                     <mah:ToggleSwitch 
                         Margin="0 0 0 0"                 

@@ -430,11 +430,11 @@ namespace D4Companion.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Debug Mode.
+        ///   Looks up a localized string similar to Drop an image here or use Load image in the Debug tab..
         /// </summary>
-        internal static string rsCapDebugMode {
+        internal static string rsCapDebugScreenPlaceholder {
             get {
-                return ResourceManager.GetString("rsCapDebugMode", resourceCulture);
+                return ResourceManager.GetString("rsCapDebugScreenPlaceholder", resourceCulture);
             }
         }
         
@@ -1375,6 +1375,15 @@ namespace D4Companion.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Screenshot.
+        /// </summary>
+        internal static string rsCapScreenshot {
+            get {
+                return ResourceManager.GetString("rsCapScreenshot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Seasonal.
         /// </summary>
         internal static string rsCapSeasonal {
@@ -2005,11 +2014,38 @@ namespace D4Companion.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Test template matching without running Diablo IV..
+        ///   Looks up a localized string similar to Opens a window that shows a screenshot. While it is open, screen capture and the overlay use it instead of Diablo IV..
         /// </summary>
-        internal static string rsTooltipDebugMode {
+        internal static string rsTooltipDebugScreen {
             get {
-                return ResourceManager.GetString("rsTooltipDebugMode", resourceCulture);
+                return ResourceManager.GetString("rsTooltipDebugScreen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Load an image into the debug screen..
+        /// </summary>
+        internal static string rsTooltipDebugScreenLoadImage {
+            get {
+                return ResourceManager.GetString("rsTooltipDebugScreenLoadImage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show the next image in the same folder..
+        /// </summary>
+        internal static string rsTooltipDebugScreenNextImage {
+            get {
+                return ResourceManager.GetString("rsTooltipDebugScreenNextImage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show the previous image in the same folder..
+        /// </summary>
+        internal static string rsTooltipDebugScreenPreviousImage {
+            get {
+                return ResourceManager.GetString("rsTooltipDebugScreenPreviousImage", resourceCulture);
             }
         }
         

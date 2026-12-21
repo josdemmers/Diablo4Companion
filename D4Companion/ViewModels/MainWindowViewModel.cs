@@ -324,6 +324,7 @@ namespace D4Companion.ViewModels
         private void WindowClosingExecute()
         {
             WeakReferenceMessenger.Default.Send(new ThumbnailCloseRequestMessage());
+            WeakReferenceMessenger.Default.Send(new DebugScreenCloseRequestMessage());
         }
 
         private void WindowStateChangedExecute()

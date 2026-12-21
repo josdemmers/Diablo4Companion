@@ -129,30 +129,6 @@ namespace D4Companion.ViewModels
             }
         }
 
-        public bool IsDebugModeEnabled
-        {
-            get => _settingsManager.Settings.DebugMode;
-            set
-            {
-                _settingsManager.Settings.DebugMode = value;
-                OnPropertyChanged(nameof(IsDebugModeEnabled));
-
-                _settingsManager.SaveSettings();
-            }
-        }
-
-        public bool IsDevModeEnabled
-        {
-            get => _settingsManager.Settings.DevMode;
-            set
-            {
-                _settingsManager.Settings.DevMode = value;
-                OnPropertyChanged(nameof(IsDevModeEnabled));
-
-                _settingsManager.SaveSettings();
-            }
-        }
-
         public bool IsLaunchMinimizedEnabled
         {
             get => _settingsManager.Settings.LaunchMinimized;

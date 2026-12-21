@@ -330,16 +330,6 @@ namespace D4Companion.SystemPresets.ViewModels
             cursorInfo.cbSize = (uint)Marshal.SizeOf(cursorInfo);
             PInvoke.GetCursorInfo(ref cursorInfo);
 
-            //var monitor = PInvoke.User32.MonitorFromPoint(cursorInfo.ptScreenPos, PInvoke.User32.MonitorOptions.MONITOR_DEFAULTTONEAREST);
-            //var dpi = PInvoke.User32.GetDpiForMonitor(monitor, PInvoke.User32.MonitorDpiType.EFFECTIVE_DPI, out int dpiX, out int dpiY);
-            var dpi = PInvoke.GetDpiForSystem();
-            var dpiScaling = Math.Round(dpi / (double)96, 2);
-
-            string mouseCoordinates = $"X: {cursorInfo.ptScreenPos.X}, Y: {cursorInfo.ptScreenPos.Y}";
-            string mouseCoordinatesScaled = $"X: {(int)(cursorInfo.ptScreenPos.X / dpiScaling)}, Y: {(int)(cursorInfo.ptScreenPos.Y / dpiScaling)}";
-            string mouseCoordinatesWindow = $"X: {cursorInfo.ptScreenPos.X - _offsetLeft}, Y: {cursorInfo.ptScreenPos.Y - _offsetTop}";
-            string mouseCoordinatesWindowScaled = $"X: {(int)((cursorInfo.ptScreenPos.X - _offsetLeft) / dpiScaling)}, Y: {(int)((cursorInfo.ptScreenPos.Y - _offsetTop) / dpiScaling)}";
-
             WeakReferenceMessenger.Default.Send(new CursorUpdatedMessage(new CursorUpdatedMessageParams
             {
                 X = cursorInfo.ptScreenPos.X - _offsetLeft,
@@ -348,11 +338,6 @@ namespace D4Companion.SystemPresets.ViewModels
 
             MouseX = cursorInfo.ptScreenPos.X - _offsetLeft;
             MouseY = cursorInfo.ptScreenPos.Y - _offsetTop;
-
-            //Debug.WriteLine($"{MethodBase.GetCurrentMethod()?.Name}: {mouseCoordinates}");
-            //Debug.WriteLine($"{MethodBase.GetCurrentMethod()?.Name}: {mouseCoordinatesScaled} (SCALED)");
-            //Debug.WriteLine($"{MethodBase.GetCurrentMethod()?.Name}: {mouseCoordinatesWindow} (WINDOW)");
-            //Debug.WriteLine($"{MethodBase.GetCurrentMethod()?.Name}: {mouseCoordinatesWindowScaled} (WINDOW) (SCALED)");
 
             _delayUpdateMouse = 25;
         }

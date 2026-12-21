@@ -4,6 +4,25 @@ using Windows.Win32.Foundation;
 
 namespace D4Companion.Messages
 {
+    public class DebugScreenCloseRequestMessage
+    {
+
+    }
+
+    public class DebugScreenChangedMessage(DebugScreenChangedMessageParams debugScreenChangedMessageParams) : ValueChangedMessage<DebugScreenChangedMessageParams>(debugScreenChangedMessageParams)
+    {
+
+    }
+
+    public class DebugScreenChangedMessageParams
+    {
+        /// <summary>
+        /// Handle of the debug screen window. HWND.Null when the debug screen is closed.
+        /// </summary>
+        public HWND WindowHandle { get; set; }
+        public string? ImagePath { get; set; }
+    }
+
     public class MouseUpdatedMessage(MouseUpdatedMessageParams mouseUpdatedMessageParams) : ValueChangedMessage<MouseUpdatedMessageParams>(mouseUpdatedMessageParams)
     {
 

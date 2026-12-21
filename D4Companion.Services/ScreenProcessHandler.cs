@@ -28,6 +28,7 @@ namespace D4Companion.Services
         private int _mouseCoordsY;
         private Image<Bgr, byte>? _currentScreenTooltip;
         private Image<Gray, byte>? _currentScreenTooltipFilter;
+        private readonly List<ItemAspectLocationDescriptor> _aspectLocationCandidates = new();
         private ItemTooltipDescriptor _currentTooltip = new ItemTooltipDescriptor();
         Dictionary<string, Image<Gray, byte>> _imageListItemTooltips = new Dictionary<string, Image<Gray, byte>>();
         Dictionary<string, Image<Gray, byte>> _imageListItemAffixLocations = new Dictionary<string, Image<Gray, byte>>();
@@ -365,6 +366,9 @@ namespace D4Companion.Services
                         FindItemSocketLocations();
                     }
                     FindItemSplitterLocations();
+
+                    // Pick the real aspect marker now that the tooltip sections are known.
+                    RefineAspectLocation();
 
                     // Remove invalid socket locations based on affix locations.
                     RemoveInvalidSocketLocations();
@@ -1212,6 +1216,7 @@ namespace D4Companion.Services
             var currentScreenTooltipFilter = _currentScreenTooltipFilter!.Copy(new Rectangle(0, 0, _currentScreenTooltip!.Width / 7, _currentScreenTooltip.Height));
             Image<Bgr, byte>? currentScreenTooltip = IsDebugInfoEnabled ? currentScreenTooltipFilter.Convert<Bgr, byte>() : null;
 
+            _aspectLocationCandidates.Clear();
             ConcurrentBag<ItemAspectLocationDescriptor> itemAspectLocationBag = new ConcurrentBag<ItemAspectLocationDescriptor>();
             Parallel.ForEach(_imageListItemAspectLocations.Keys, itemAspectLocation =>
             {
@@ -1226,6 +1231,8 @@ namespace D4Companion.Services
             {
                 return x.Location.Y < y.Location.Y ? -1 : x.Location.Y > y.Location.Y ? 1 : 0;
             });
+
+            _aspectLocationCandidates.AddRange(itemAspectLocations.Where(a => !a.Location.IsEmpty));
 
             foreach (var itemAspectLocation in itemAspectLocations)
             {
@@ -1318,6 +1325,39 @@ namespace D4Companion.Services
             }
 
             return itemAspectLocations;
+        }
+
+        /// <summary>
+        /// The aspect marker belongs to the item's own power section: between the top splitter and the next splitter.
+        /// Markers further down belong to the "Properties lost when equipped" comparison section.
+        /// Horadric items show a set power marker above the aspect marker in that section, so the last marker is the aspect.
+        /// </summary>
+        private void RefineAspectLocation()
+        {
+            if (_aspectLocationCandidates.Count == 0 || !_currentTooltip.HasTooltipTopSplitter) return;
+
+            var splitters = _currentTooltip.ItemSplitterLocations;
+            var topSplitter = splitters.FirstOrDefault(s => s.Name.Contains("dot-splitter_top", StringComparison.OrdinalIgnoreCase));
+            if (topSplitter == null) return;
+
+            int sectionStart = topSplitter.Location.Y;
+            var nextSplitter = splitters.FirstOrDefault(s => s.Location.Y > sectionStart + topSplitter.Location.Height &&
+                !s.Name.Contains("dot-splitter_top", StringComparison.OrdinalIgnoreCase));
+            int sectionEnd = nextSplitter?.Location.Y ?? int.MaxValue;
+
+            var sectionMarkers = _aspectLocationCandidates.Where(a => a.Location.Y > sectionStart && a.Location.Y < sectionEnd).ToList();
+            if (sectionMarkers.Count == 0)
+            {
+                _currentTooltip.ItemAspectLocation = new Rectangle();
+                _currentTooltip.IsUniqueItem = false;
+                return;
+            }
+
+            var aspectMarker = sectionMarkers.Last();
+            _currentTooltip.ItemAspectLocation = aspectMarker.Location;
+            _currentTooltip.ItemSetPowerLocations = sectionMarkers.Take(sectionMarkers.Count - 1).Select(a => a.Location).ToList();
+            _currentTooltip.IsUniqueItem = aspectMarker.Name.Contains("_unique", StringComparison.OrdinalIgnoreCase) ||
+                aspectMarker.Name.Contains("_mythic", StringComparison.OrdinalIgnoreCase);
         }
 
         private void FindItemAspectAreas()

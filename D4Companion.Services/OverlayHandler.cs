@@ -469,17 +469,20 @@ namespace D4Companion.Services
                 var gfx = e.Graphics;
                 int length = 10;
 
-                var itemAspectLocation = _currentTooltip.ItemAspectLocation;
                 float left = _currentTooltip.Location.X + _currentTooltip.OffsetX;
-
-                // Y-axis
-                float top = _currentTooltip.Location.Y + itemAspectLocation.Y;
-                top = top + (itemAspectLocation.Height / 2);
 
                 if (_settingsManager.Settings.SelectedOverlayMarkerMode.Equals("Show All") ||
                     (!_currentTooltip.ItemAspect.Color.ToString().Equals(Colors.Red.ToString())))
                 {
-                    gfx.OutlineFillCircle(_brushes[Colors.Black.ToString()], _brushes[_currentTooltip.ItemAspect.Color.ToString()], left, top, length, 2);
+                    // Fixed powers above the aspect (e.g. Horadric set powers) share the aspect marker.
+                    foreach (var itemAspectLocation in _currentTooltip.ItemSetPowerLocations.Append(_currentTooltip.ItemAspectLocation))
+                    {
+                        // Y-axis
+                        float top = _currentTooltip.Location.Y + itemAspectLocation.Y;
+                        top = top + (itemAspectLocation.Height / 2);
+
+                        gfx.OutlineFillCircle(_brushes[Colors.Black.ToString()], _brushes[_currentTooltip.ItemAspect.Color.ToString()], left, top, length, 2);
+                    }
                 }
             }
         }
@@ -502,12 +505,7 @@ namespace D4Companion.Services
                 var gfx = e.Graphics;
                 int length = 10;
 
-                var itemAspectLocation = _currentTooltip.ItemAspectLocation;
                 float left = _currentTooltip.Location.X + _currentTooltip.OffsetX;
-
-                // Y-axis
-                float top = _currentTooltip.Location.Y + itemAspectLocation.Y;
-                top = top + (itemAspectLocation.Height / 2);
 
                 // Apply offset
                 left = left + offset;
@@ -516,7 +514,15 @@ namespace D4Companion.Services
                 var aspectColor = itemAspect.Color;
                 if (!aspectColor.ToString().Equals(Colors.Red.ToString()))
                 {
-                    gfx.OutlineFillCircle(_brushes[Colors.Black.ToString()], _brushes[aspectColor.ToString()], left, top, length, 2);
+                    // Fixed powers above the aspect (e.g. Horadric set powers) share the aspect marker.
+                    foreach (var itemAspectLocation in _currentTooltip.ItemSetPowerLocations.Append(_currentTooltip.ItemAspectLocation))
+                    {
+                        // Y-axis
+                        float top = _currentTooltip.Location.Y + itemAspectLocation.Y;
+                        top = top + (itemAspectLocation.Height / 2);
+
+                        gfx.OutlineFillCircle(_brushes[Colors.Black.ToString()], _brushes[aspectColor.ToString()], left, top, length, 2);
+                    }
                 }
             }
         }

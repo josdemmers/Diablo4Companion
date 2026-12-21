@@ -43,6 +43,10 @@ namespace D4Companion.Entities
         /// </summary>
         public Rectangle ItemAspectLocation { get; set; } = new Rectangle();
         /// <summary>
+        /// Locations of fixed powers shown above the aspect, e.g. Horadric set powers.
+        /// </summary>
+        public List<Rectangle> ItemSetPowerLocations { get; set; } = new List<Rectangle>();
+        /// <summary>
         /// Location of all sockets.
         /// </summary>
         public List<Rectangle> ItemSocketLocations { get; set; } = new List<Rectangle>();

@@ -781,6 +781,18 @@ namespace D4Companion.Services
                 return x.Location.Top < y.Location.Top ? -1 : x.Location.Top > y.Location.Top ? 1 : 0;
             });
 
+            // Similar icons (e.g. greater affix variants) can both match the same marker when the cutoff is relaxed. Keep the best match per marker.
+            var distinctAffixLocations = new List<ItemAffixLocationDescriptor>();
+            foreach (var candidate in itemAffixLocations.OrderBy(a => a.Similarity))
+            {
+                if (!distinctAffixLocations.Any(kept => kept.Location.IntersectsWith(candidate.Location) &&
+                    Math.Abs(kept.Location.Y - candidate.Location.Y) < Math.Max(kept.Location.Height, candidate.Location.Height) / 2))
+                {
+                    distinctAffixLocations.Add(candidate);
+                }
+            }
+            itemAffixLocations = distinctAffixLocations.OrderBy(a => a.Location.Top).ToList();
+
             foreach (var itemAffixLocation in itemAffixLocations)
             {
                 _currentTooltip.ItemAffixLocations.Add(itemAffixLocation);

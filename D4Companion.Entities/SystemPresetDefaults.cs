@@ -20,5 +20,8 @@ namespace D4Companion.Entities
         public int ThresholdMax { get; set; }
         public int TooltipHeightType { get; set; }
         public int TooltipWidth { get; set; }
+        // Presets derived by scaling another resolution match slightly less exactly and can raise these cutoffs.
+        public double ThresholdSimilarityAffixLocation { get; set; } = 0.05;
+        public double ThresholdSimilarityAspectLocation { get; set; } = 0.05;
     }
 }

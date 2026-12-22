@@ -82,6 +82,7 @@ namespace D4Companion.Entities
         public string SelectedSystemPreset { get; set; } = "1440p_SMF";
         public bool ShowCurrentItem { get; set; } = true;
         public bool ShowOverlayIcon { get; set; } = false;
+        public bool IsAutoThresholdEnabled { get; set; } = true;
         public int ThresholdMin { get; set; } = 70;
         public int ThresholdMax { get; set; } = 255;
         public double ThresholdSimilarityTooltip { get; set; } = 0.05;

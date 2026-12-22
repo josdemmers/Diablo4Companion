@@ -28,6 +28,16 @@ namespace D4Companion.Services
         private int _mouseCoordsY;
         private Image<Bgr, byte>? _currentScreenTooltip;
         private Image<Gray, byte>? _currentScreenTooltipFilter;
+        private Image<Gray, byte>? _currentScreenTooltipGray;
+        private string _lastTooltipDiagnostics = string.Empty;
+        private const int ThresholdSweepCacheMs = 1500;
+        private const int MinSweepThreshold = 40;
+        private const int MaxSweepThreshold = 110;
+        private readonly Dictionary<string, int> _lastBestThreshold = new();
+        private readonly Dictionary<string, (Rectangle Area, int Configured, int Threshold, int Score, DateTime Time)> _thresholdSweepCache = new();
+        Dictionary<string, Image<Gray, byte>> _rawImageListItemAffixLocations = new Dictionary<string, Image<Gray, byte>>();
+        Dictionary<string, Image<Gray, byte>> _rawImageListItemSplitterLocations = new Dictionary<string, Image<Gray, byte>>();
+        Dictionary<string, Image<Gray, byte>> _rawImageListItemAspectLocations = new Dictionary<string, Image<Gray, byte>>();
         private ItemTooltipDescriptor _currentTooltip = new ItemTooltipDescriptor();
         Dictionary<string, Image<Gray, byte>> _imageListItemTooltips = new Dictionary<string, Image<Gray, byte>>();
         Dictionary<string, Image<Gray, byte>> _imageListItemAffixLocations = new Dictionary<string, Image<Gray, byte>>();
@@ -191,6 +201,9 @@ namespace D4Companion.Services
             _imageListItemAspectLocations.Clear();
             _imageListItemSocketLocations.Clear();
             _imageListItemSplitterLocations.Clear();
+            _rawImageListItemAffixLocations.Clear();
+            _rawImageListItemSplitterLocations.Clear();
+            _rawImageListItemAspectLocations.Clear();
 
             string systemPreset = _settingsManager.Settings.SelectedSystemPreset;
             string directory = $"Images\\{systemPreset}\\";
@@ -204,7 +217,7 @@ namespace D4Companion.Services
             }
 
             // Local function for loading template matching images
-            void LoadTemplateMatchingImageDirectory(string folder, Dictionary<string, Image<Gray, byte>> imageDictionary, Func<string, bool>? fileNameFilter, Func<string, bool>? languageFilter, bool applyBinaryThreshold)
+            void LoadTemplateMatchingImageDirectory(string folder, Dictionary<string, Image<Gray, byte>> imageDictionary, Func<string, bool>? fileNameFilter, Func<string, bool>? languageFilter, bool applyBinaryThreshold, Dictionary<string, Image<Gray, byte>>? rawImageDictionary = null)
             {
                 directory = string.IsNullOrWhiteSpace(folder) ? $"Images\\{systemPreset}\\" : $"Images\\{systemPreset}\\{folder}\\";
                 if (Directory.Exists(directory))
@@ -246,6 +259,7 @@ namespace D4Companion.Services
                     foreach (string fileName in fileEntries)
                     {
                         var image = new Image<Gray, byte>(fileName);
+                        rawImageDictionary?.TryAdd(Path.GetFileName(fileName).ToLower(), image.Clone());
                         if (applyBinaryThreshold) 
                         {
                             image = image.ThresholdBinaryInv(new Gray(_settingsManager.Settings.ThresholdMin), new Gray(_settingsManager.Settings.ThresholdMax));
@@ -259,10 +273,10 @@ namespace D4Companion.Services
             string currentLanguage = _settingsManager.Settings.SelectedAffixLanguage;
             LoadTemplateMatchingImageDirectory("Tooltips", _imageListItemTooltips, fileName => fileName.Contains("tooltip_gc_"), language => language.Contains($"_{currentLanguage}", StringComparison.OrdinalIgnoreCase), false);
             LoadTemplateMatchingImageDirectory("Tooltips", _imageListItemTooltips, fileName => fileName.Contains("tooltip_kb_"), language => language.Contains($"_{currentLanguage}", StringComparison.OrdinalIgnoreCase), false);
-            LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemAffixLocations, fileName => fileName.Contains("dot-affixes_"), null, true);
-            LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemAspectLocations, fileName => fileName.Contains("dot-aspects_"), null, true);
+            LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemAffixLocations, fileName => fileName.Contains("dot-affixes_"), null, true, _rawImageListItemAffixLocations);
+            LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemAspectLocations, fileName => fileName.Contains("dot-aspects_"), null, true, _rawImageListItemAspectLocations);
             LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemSocketLocations, fileName => fileName.Contains("dot-socket_"), null, true);
-            LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemSplitterLocations, fileName => fileName.Contains("dot-splitter"), null, true);
+            LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemSplitterLocations, fileName => fileName.Contains("dot-splitter"), null, true, _rawImageListItemSplitterLocations);
 
             // Verify image list
             VerifyImageList();
@@ -500,6 +514,8 @@ namespace D4Companion.Services
 
                 _currentTooltip.PerformanceResults["Total"] = (int)elapsedMs;
 
+                LogTooltipDiagnostics();
+
                 WeakReferenceMessenger.Default.Send(new TooltipDataReadyMessage(new TooltipDataReadyMessageParams
                 {
                     Tooltip = _currentTooltip
@@ -516,6 +532,36 @@ namespace D4Companion.Services
             {
                 _logger.LogError(ex, MethodBase.GetCurrentMethod()?.Name);
             }
+        }
+
+        /// <summary>
+        /// Logs one line per distinct tooltip analysis result so intermittent detection failures can be traced without debug mode.
+        /// </summary>
+        private void LogTooltipDiagnostics()
+        {
+            string summary;
+            if (_currentTooltip.Location.IsEmpty)
+            {
+                summary = "Tooltip: none";
+            }
+            else
+            {
+                string splitters = string.Join(",", _currentTooltip.ItemSplitterLocations.Select(s => $"{s.Name.Replace("dot-splitter", "").Replace(".png", "")}@{s.Location.Y}"));
+                string ocrType = _currentTooltip.OcrResultItemType.Text.Replace("\r", " ").Replace("\n", " ").Trim();
+                if (ocrType.Length > 60) ocrType = ocrType[..60];
+                summary = $"Tooltip: {_currentTooltip.Location.Width}x{_currentTooltip.Location.Height}@{_currentTooltip.Location.X} | " +
+                    $"splitters[{splitters}] top={_currentTooltip.HasTooltipTopSplitter} | " +
+                    $"type='{_currentTooltip.ItemType}' rarity='{_currentTooltip.ItemRarity}' power={_currentTooltip.ItemPower} ocr='{ocrType}' | " +
+                    $"affixLocs={_currentTooltip.ItemAffixLocations.Count} affixes={_currentTooltip.ItemAffixes.Count} aspect={!_currentTooltip.ItemAspectLocation.IsEmpty}" +
+                    (_currentTooltip.ItemAspectLocation.IsEmpty ? string.Empty :
+                        $" aspectY={_currentTooltip.ItemAspectLocation.Y} unique={_currentTooltip.IsUniqueItem} aspectId='{_currentTooltip.ItemAspect.Id}' " +
+                        $"aspectOcr='{_currentTooltip.OcrResultAspect.Text.Replace("\r", " ").Replace("\n", " ").Trim()}'");
+            }
+
+            if (summary.Equals(_lastTooltipDiagnostics)) return;
+            _lastTooltipDiagnostics = summary;
+            string timings = string.Join(" ", _currentTooltip.PerformanceResults.Select(p => $"{p.Key}={p.Value}"));
+            _logger.LogDebug($"{summary} | ms: {timings}");
         }
 
         private static (double Similarity, Point Location) FindMatchTemplate(Image<Gray, byte> image, Image<Gray, byte> template)
@@ -632,7 +678,8 @@ namespace D4Companion.Services
                 location.Y = 0;
 
                 _currentScreenTooltip = currentScreenSource.Copy(location);
-                _currentScreenTooltipFilter = _currentScreenTooltip.Convert<Gray, byte>().ThresholdBinaryInv(new Gray(_settingsManager.Settings.ThresholdMin), new Gray(_settingsManager.Settings.ThresholdMax));
+                _currentScreenTooltipGray = _currentScreenTooltip.Convert<Gray, byte>();
+                _currentScreenTooltipFilter = _currentScreenTooltipGray.ThresholdBinaryInv(new Gray(_settingsManager.Settings.ThresholdMin), new Gray(_settingsManager.Settings.ThresholdMax));
             }
 
             watch.Stop();
@@ -701,8 +748,8 @@ namespace D4Companion.Services
             Image<Gray, byte> area;
             if (_currentTooltip.ItemSplitterLocations.Count > 0)
             {
-                var rect = new Rectangle(offsetLeft, startY, width, height);
-                area = _currentScreenTooltipFilter!.GetSubRect(rect);
+                var rect = Rectangle.Intersect(new Rectangle(offsetLeft, startY, width, height), new Rectangle(Point.Empty, _currentScreenTooltipFilter!.Size));
+                area = rect.Width > 0 && rect.Height > 0 ? _currentScreenTooltipFilter!.GetSubRect(rect) : _currentScreenTooltipFilter!;
             }
             else
             {
@@ -768,12 +815,16 @@ namespace D4Companion.Services
             var currentScreenTooltipFilter = _currentScreenTooltipFilter!.Copy(new Rectangle(0, 0, _currentScreenTooltip!.Width / 7, _currentScreenTooltip.Height));
             Image<Bgr, byte>? currentScreenTooltip = IsDebugInfoEnabled ? currentScreenTooltipFilter.Convert<Bgr, byte>() : null;
 
-            ConcurrentBag<ItemAffixLocationDescriptor> itemAffixLocationBag = new ConcurrentBag<ItemAffixLocationDescriptor>();
-            Parallel.ForEach(_imageListItemAffixLocations.Keys, itemAffixLocation =>
-            {
-                var itemAffixLocations = FindItemAffixLocation(currentScreenTooltipFilter, itemAffixLocation);
-                itemAffixLocations.ForEach(itemAffixLocationBag.Add);
-            });
+            var affixLocationsFound = SweepThreshold(
+                threshold => DetectLocationsAtThreshold(
+                    new Rectangle(0, 0, _currentScreenTooltip.Width / 7, _currentScreenTooltip.Height),
+                    _rawImageListItemAffixLocations,
+                    threshold,
+                    (roi, name, template) => FindItemAffixLocation(roi, name, template)),
+                a => a.Location.Y,
+                "affix");
+
+            ConcurrentBag<ItemAffixLocationDescriptor> itemAffixLocationBag = new ConcurrentBag<ItemAffixLocationDescriptor>(affixLocationsFound);
 
             // Sort results by Y-Pos
             var itemAffixLocations = itemAffixLocationBag.ToList();
@@ -808,7 +859,130 @@ namespace D4Companion.Services
             return _currentTooltip.ItemAffixLocations.Any();
         }
 
-        private List<ItemAffixLocationDescriptor> FindItemAffixLocation(Image<Gray, byte> currentTooltipSource, string currentItemAffixLocation)
+        /// <summary>
+        /// Binarizes the raw tooltip region and templates with the given threshold and runs the matcher for each template.
+        /// Templates that become a single flat color are skipped because they match anywhere.
+        /// </summary>
+        private List<T> DetectLocationsAtThreshold<T>(Rectangle roi, Dictionary<string, Image<Gray, byte>> rawTemplates, int threshold, Func<Image<Gray, byte>, string, Image<Gray, byte>, List<T>> matcher)
+        {
+            var results = new ConcurrentBag<T>();
+            if (_currentScreenTooltipGray == null) return new List<T>();
+
+            var max = new Gray(_settingsManager.Settings.ThresholdMax);
+            using var binaryRoi = _currentScreenTooltipGray.Copy(roi).ThresholdBinaryInv(new Gray(threshold), max);
+            var templates = rawTemplates.ToList();
+
+            Parallel.ForEach(templates, template =>
+            {
+                using var binaryTemplate = template.Value.ThresholdBinaryInv(new Gray(threshold), max);
+                if (binaryTemplate.Width > binaryRoi.Width || binaryTemplate.Height > binaryRoi.Height) return;
+                int nonZero = CvInvoke.CountNonZero(binaryTemplate);
+                if (nonZero == 0 || nonZero == binaryTemplate.Width * binaryTemplate.Height) return;
+
+                matcher(binaryRoi, template.Key, binaryTemplate).ForEach(results.Add);
+            });
+
+            return results.ToList();
+        }
+
+        /// <summary>
+        /// The ideal brightness threshold differs per PC (HDR, gamma, capture method) and per template type.
+        /// Searches the thresholds around the last working value for the one that finds the most distinct rows,
+        /// falling back to the full range when nothing is found. Manually changing the threshold in the debug view disables this.
+        /// </summary>
+        private List<T> SweepThreshold<T>(Func<int, List<T>> detect, Func<T, int> getY, string featureName)
+        {
+            int configured = _settingsManager.Settings.ThresholdMin;
+            if (!_settingsManager.Settings.IsAutoThresholdEnabled) return detect(configured);
+
+            const int maxPlausibleMatches = 19;
+            int Score(List<T> list) => list.Count == 0 || list.Count > maxPlausibleMatches ? 0 : list.Select(i => getY(i) / 4).Distinct().Count();
+
+            // The same tooltip is processed many times per second. Reuse the threshold found by the last sweep
+            // for this tooltip area for a short time instead of sweeping every frame.
+            var tooltipArea = _currentTooltip.Location;
+            if (_thresholdSweepCache.TryGetValue(featureName, out var cached) &&
+                cached.Area == tooltipArea && cached.Configured == configured &&
+                (DateTime.UtcNow - cached.Time).TotalMilliseconds < ThresholdSweepCacheMs)
+            {
+                var cachedResult = detect(cached.Threshold);
+                int cachedScore = Score(cachedResult);
+                if (cachedScore == cached.Score)
+                {
+                    return cachedScore == 0 && cachedResult.Count > maxPlausibleMatches ? new List<T>() : cachedResult;
+                }
+            }
+
+            // Start from the threshold that worked last time on this PC and climb towards better neighbours.
+            // Only fall back to the full range when nothing plausible is found near the start.
+            int start = _lastBestThreshold.TryGetValue(featureName, out var last) ? last : configured;
+            var evaluated = new Dictionary<int, (List<T> Result, int Score)>();
+            (List<T> Result, int Score) Evaluate(int threshold)
+            {
+                if (!evaluated.TryGetValue(threshold, out var entry))
+                {
+                    var result = detect(threshold);
+                    entry = (result, Score(result));
+                    evaluated[threshold] = entry;
+                }
+                return entry;
+            }
+
+            int bestThreshold = start;
+            var (best, bestScore) = Evaluate(start);
+
+            if (bestScore > 0)
+            {
+                bool improved = true;
+                while (improved)
+                {
+                    improved = false;
+                    int center = bestThreshold;
+                    foreach (int threshold in new[] { center - 5, center + 5, center - 10, center + 10 }.Where(t => t >= MinSweepThreshold && t <= MaxSweepThreshold))
+                    {
+                        var (result, score) = Evaluate(threshold);
+                        if (score > bestScore)
+                        {
+                            best = result;
+                            bestScore = score;
+                            bestThreshold = threshold;
+                            improved = true;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                foreach (int threshold in Enumerable.Range(MinSweepThreshold / 5, (MaxSweepThreshold - MinSweepThreshold) / 5 + 1).Select(i => i * 5).OrderBy(t => Math.Abs(t - configured)))
+                {
+                    var (result, score) = Evaluate(threshold);
+                    if (score > bestScore)
+                    {
+                        best = result;
+                        bestScore = score;
+                        bestThreshold = threshold;
+                    }
+                }
+            }
+
+            if (bestScore > 0) _lastBestThreshold[featureName] = bestThreshold;
+            _thresholdSweepCache[featureName] = (tooltipArea, configured, bestScore == 0 ? configured : bestThreshold, bestScore, DateTime.UtcNow);
+
+            if (bestScore == 0)
+            {
+                var configuredResult = Evaluate(configured).Result;
+                return configuredResult.Count > maxPlausibleMatches ? new List<T>() : configuredResult;
+            }
+
+            if (bestThreshold != configured)
+            {
+                _logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}: {featureName} detection used brightness threshold {bestThreshold} instead of {configured}");
+            }
+
+            return best;
+        }
+
+        private List<ItemAffixLocationDescriptor> FindItemAffixLocation(Image<Gray, byte> currentTooltipSource, string currentItemAffixLocation, Image<Gray, byte>? templateOverride = null)
         {
             //_logger.LogDebug(string.Empty);
             //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
@@ -825,7 +999,7 @@ namespace D4Companion.Services
                 lock (_lockCloneImage)
                 {
                     currentTooltip = currentTooltipSource.Clone();
-                    currentItemAffixLocationImage = _imageListItemAffixLocations[currentItemAffixLocation].Clone();
+                    currentItemAffixLocationImage = templateOverride?.Clone() ?? _imageListItemAffixLocations[currentItemAffixLocation].Clone();
                 }
 
                 do
@@ -852,7 +1026,7 @@ namespace D4Companion.Services
 
                 } while (similarity < _settingsManager.Settings.ThresholdSimilarityAffixLocation && counter < 20);
 
-                if (counter >= 20)
+                if (counter >= 20 && templateOverride == null)
                 {
                     WeakReferenceMessenger.Default.Send(new ErrorOccurredMessage(new ErrorOccurredMessageParams
                     {
@@ -1212,15 +1386,29 @@ namespace D4Companion.Services
             var currentScreenTooltipFilter = _currentScreenTooltipFilter!.Copy(new Rectangle(0, 0, _currentScreenTooltip!.Width / 7, _currentScreenTooltip.Height));
             Image<Bgr, byte>? currentScreenTooltip = IsDebugInfoEnabled ? currentScreenTooltipFilter.Convert<Bgr, byte>() : null;
 
-            ConcurrentBag<ItemAspectLocationDescriptor> itemAspectLocationBag = new ConcurrentBag<ItemAspectLocationDescriptor>();
-            Parallel.ForEach(_imageListItemAspectLocations.Keys, itemAspectLocation =>
+            // The aspect marker is matched at the configured threshold first. When that finds nothing, the threshold
+            // the affix sweep found for this tooltip is tried, because the aspect marker sits in the same column
+            // as the affix markers and has a similar brightness.
+            var roi = new Rectangle(0, 0, _currentScreenTooltip.Width / 7, _currentScreenTooltip.Height);
+            var thresholds = new List<int> { _settingsManager.Settings.ThresholdMin };
+            if (_settingsManager.Settings.IsAutoThresholdEnabled &&
+                _thresholdSweepCache.TryGetValue("affix", out var affixSweep) &&
+                affixSweep.Area == _currentTooltip.Location && affixSweep.Score > 0 &&
+                !thresholds.Contains(affixSweep.Threshold))
             {
-                var aspectLocations = FindItemAspectLocation(currentScreenTooltipFilter, itemAspectLocation);
-                aspectLocations.ForEach(itemAspectLocationBag.Add);
-            });
+                thresholds.Add(affixSweep.Threshold);
+            }
+
+            var itemAspectLocations = new List<ItemAspectLocationDescriptor>();
+            foreach (int threshold in thresholds)
+            {
+                itemAspectLocations = DetectLocationsAtThreshold(roi, _rawImageListItemAspectLocations, threshold,
+                    (image, name, template) => FindItemAspectLocation(image, name, template));
+                itemAspectLocations.RemoveAll(a => a.Location.IsEmpty);
+                if (itemAspectLocations.Count > 0) break;
+            }
 
             // Sort results by y-axis position.
-            var itemAspectLocations = itemAspectLocationBag.ToList();
             itemAspectLocations.RemoveAll(a => a.Location.IsEmpty);
             itemAspectLocations.Sort((x, y) =>
             {
@@ -1260,7 +1448,7 @@ namespace D4Companion.Services
             return !_currentTooltip.ItemAspectLocation.IsEmpty;
         }
 
-        private List<ItemAspectLocationDescriptor> FindItemAspectLocation(Image<Gray, byte> currentTooltipSource, string currentItemAspectLocation)
+        private List<ItemAspectLocationDescriptor> FindItemAspectLocation(Image<Gray, byte> currentTooltipSource, string currentItemAspectLocation, Image<Gray, byte>? templateOverride = null)
         {
             //_logger.LogDebug(string.Empty);
             //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
@@ -1277,7 +1465,7 @@ namespace D4Companion.Services
                 lock (_lockCloneImage)
                 {
                     currentTooltip = currentTooltipSource.Clone();
-                    currentItemAspectLocationImage = _imageListItemAspectLocations[currentItemAspectLocation].Clone();
+                    currentItemAspectLocationImage = templateOverride?.Clone() ?? _imageListItemAspectLocations[currentItemAspectLocation].Clone();
                 }
 
                 do
@@ -1631,12 +1819,15 @@ namespace D4Companion.Services
             var currentScreenTooltipFilter = _currentScreenTooltipFilter!.Copy(new Rectangle(roiStartX, 0, roiWidth, _currentScreenTooltip.Height));
             Image<Bgr, byte>? currentScreenTooltip = IsDebugInfoEnabled ? currentScreenTooltipFilter.Convert<Bgr, byte>() : null;
 
-            ConcurrentBag<ItemSplitterLocationDescriptor> itemSplitterLocationBag = new ConcurrentBag<ItemSplitterLocationDescriptor>();
-            Parallel.ForEach(_imageListItemSplitterLocations.Keys, itemSplitterLocation =>
-            {
-                var itemSplitterLocations = FindItemSplitterLocation(currentScreenTooltipFilter, itemSplitterLocation);
-                itemSplitterLocations.ForEach(itemSplitterLocationBag.Add);
-            });
+            ConcurrentBag<ItemSplitterLocationDescriptor> itemSplitterLocationBag = new ConcurrentBag<ItemSplitterLocationDescriptor>(
+                SweepThreshold(
+                    threshold => DetectLocationsAtThreshold(
+                        new Rectangle(roiStartX, 0, roiWidth, _currentScreenTooltip.Height),
+                        _rawImageListItemSplitterLocations,
+                        threshold,
+                        (roi, name, template) => FindItemSplitterLocation(roi, name, template)),
+                    s => s.Location.Y,
+                    "splitter"));
 
             // Sort results by Y-Pos
             var itemSplitterLocations = itemSplitterLocationBag.ToList();
@@ -1684,7 +1875,7 @@ namespace D4Companion.Services
             return _currentTooltip.ItemSplitterLocations.Any();
         }
 
-        private List<ItemSplitterLocationDescriptor> FindItemSplitterLocation(Image<Gray, byte> currentTooltipSource, string currentItemSplitterLocation)
+        private List<ItemSplitterLocationDescriptor> FindItemSplitterLocation(Image<Gray, byte> currentTooltipSource, string currentItemSplitterLocation, Image<Gray, byte>? templateOverride = null)
         {
             //_logger.LogDebug(string.Empty);
             //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
@@ -1701,7 +1892,7 @@ namespace D4Companion.Services
                 lock (_lockCloneImage)
                 {
                     currentTooltip = currentTooltipSource.Clone();
-                    currentItemSplitterLocationImage = _imageListItemSplitterLocations[currentItemSplitterLocation].Clone();
+                    currentItemSplitterLocationImage = templateOverride?.Clone() ?? _imageListItemSplitterLocations[currentItemSplitterLocation].Clone();
                 }
 
                 do
@@ -1728,7 +1919,7 @@ namespace D4Companion.Services
 
                 } while (similarity < _settingsManager.Settings.ThresholdSimilaritySplitterLocation && counter < 20);
 
-                if (counter >= 20)
+                if (counter >= 20 && templateOverride == null)
                 {
                     WeakReferenceMessenger.Default.Send(new ErrorOccurredMessage(new ErrorOccurredMessageParams
                     {

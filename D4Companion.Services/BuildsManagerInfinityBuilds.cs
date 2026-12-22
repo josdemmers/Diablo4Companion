@@ -54,6 +54,7 @@ namespace D4Companion.Services
         private Dictionary<string, string> _uniqueMapNameToId = new Dictionary<string, string>(); // Currently not useable because InfinityBuilds mixes English and Chinese unique names.
 
         private object _lockTimerTimeout = new();
+        private bool _isDownloadActive = false;
         private ChromeDriver? _webDriver = null;
         private DevToolsSession? _devToolsSession = null;
         private WebDriverWait? _webDriverWait = null;
@@ -258,6 +259,8 @@ namespace D4Companion.Services
                     {
                         lock (_lockTimerTimeout)
                         {
+                            if (!_isDownloadActive) return;
+
                             // Reset timeout timer
                             _timerTimeout.Stop();
                             _timerTimeout.Start();
@@ -418,6 +421,8 @@ namespace D4Companion.Services
         {
             try
             {
+                _isDownloadActive = true;
+
                 WeakReferenceMessenger.Default.Send(new InfinityBuildsStatusUpdateMessage(new InfinityBuildsStatusUpdateMessageParams
                 {
                     Status = $"Preparing browser instance."
@@ -846,21 +851,44 @@ namespace D4Companion.Services
 
         private void FinalizeBuildDownload()
         {
+            lock (_lockTimerTimeout)
+            {
+                _isDownloadActive = false;
+                _timerTimeout.Stop();
+            }
+
             // Kill process because of issue with lingering Chrome processes.
-            var process = System.Diagnostics.Process.GetProcesses().FirstOrDefault(p => p.Id == _webDriverProcessId);
-            process?.Kill(true);
-            process?.WaitForExit(1000);
+            // Only when the driver was actually started: process id 0 is the System Idle Process.
+            try
+            {
+                if (_webDriverProcessId > 0)
+                {
+                    var process = System.Diagnostics.Process.GetProcesses().FirstOrDefault(p => p.Id == _webDriverProcessId);
+                    process?.Kill(true);
+                    process?.WaitForExit(1000);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, $"{MethodBase.GetCurrentMethod()?.Name}: Failed to stop the web driver process.");
+            }
+            _webDriverProcessId = 0;
 
             // The following fix to close Chrome processes the correct way does not always work.
             // Note: You need to call driver.close() before driver.quit() otherwise you get lingering chrome processes with high resource usage.
             // This is an issue with recent chrome versions (124+).
             //_webDriver?.Close(); // Can't use Close() in combination with process?.Kill(true).
-            _webDriver?.Quit();
-            _webDriver?.Dispose();
+            try
+            {
+                _webDriver?.Quit();
+                _webDriver?.Dispose();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, $"{MethodBase.GetCurrentMethod()?.Name}: Failed to close the web driver.");
+            }
             _webDriver = null;
             _webDriverWait = null;
-
-            _timerTimeout.Stop();
 
             WeakReferenceMessenger.Default.Send(new InfinityBuildsCompletedMessage());
         }

@@ -39,6 +39,7 @@ namespace D4Companion.Services
         private Dictionary<string, string> _aspectMapNameToId = new Dictionary<string, string>();
         private string _buildUrl = string.Empty;
         private object _lockTimerTimeout = new();
+        private bool _isDownloadActive = false;
         private List<MobalyticsBuild> _mobalyticsBuilds = new();
         private List<MobalyticsProfile> _mobalyticsProfiles = new();
         private List<RuneInfo> _runes = new List<RuneInfo>();
@@ -252,6 +253,8 @@ namespace D4Companion.Services
                     {
                         lock (_lockTimerTimeout)
                         {
+                            if (!_isDownloadActive) return;
+
                             // Reset timeout timer
                             _timerTimeout.Stop();
                             _timerTimeout.Start();
@@ -432,6 +435,8 @@ namespace D4Companion.Services
         {
             try
             {
+                _isDownloadActive = true;
+
                 WeakReferenceMessenger.Default.Send(new MobalyticsStatusUpdateMessage(new MobalyticsStatusUpdateMessageParams
                 {
                     Status = $"Preparing browser instance."
@@ -813,6 +818,12 @@ namespace D4Companion.Services
 
         private void FinalizeBuildDownload()
         {
+            lock (_lockTimerTimeout)
+            {
+                _isDownloadActive = false;
+                _timerTimeout.Stop();
+            }
+
             // Kill process because of issue with lingering Chrome processes.
             // Only when the driver was actually started: process id 0 is the System Idle Process.
             try
@@ -846,8 +857,6 @@ namespace D4Companion.Services
             _webDriver = null;
             _webDriverWait = null;
 
-            _timerTimeout.Stop();
-           
             WeakReferenceMessenger.Default.Send(new MobalyticsCompletedMessage());
         }
 

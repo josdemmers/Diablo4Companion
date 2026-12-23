@@ -656,7 +656,11 @@ namespace D4Companion.SystemPresets.ViewModels
                     if (iconType.Name.StartsWith("tooltip"))
                     {
                         outputDir = Path.Combine(".", "SystemPresets", SelectedSystemPreset.Name, "Images", "Tooltips");
-                    }                    
+                    }
+                    if (iconType.Name.StartsWith("tooltip_kb_space"))
+                    {
+                        outputDir = Path.Combine(".", "SystemPresets", SelectedSystemPreset.Name, "Images", "Tooltips", "Optional");
+                    }
                     Directory.CreateDirectory(outputDir);
 
                     string fileName = iconType.Count > 1

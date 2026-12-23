@@ -114,6 +114,7 @@ namespace D4Companion.SystemPresets.Services
             _iconTypes.Add(new IconType { DisplayName = "Rune (ritual)", Name = "dot-affixes_rune_ritual" });
 
             _iconTypes.Add(new IconType { DisplayName = "Tooltip (all)", Name = "tooltip_kb_all" });
+            _iconTypes.Add(new IconType { DisplayName = "Tooltip (space)", Name = "tooltip_kb_space" });
 
             // Skipped for now
             // - socket / mask

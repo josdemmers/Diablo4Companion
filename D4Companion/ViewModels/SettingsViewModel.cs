@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using D4Companion.Entities;
 using D4Companion.Extensions;
+using D4Companion.Helpers;
 using D4Companion.Interfaces;
 using D4Companion.Localization;
 using D4Companion.Messages;
@@ -124,6 +125,19 @@ namespace D4Companion.ViewModels
             {
                 _settingsManager.Settings.ControllerMode = value;
                 OnPropertyChanged(nameof(IsControllerModeEnabled));
+
+                _settingsManager.SaveSettings();
+            }
+        }
+
+        public bool IsHighProcessPriorityEnabled
+        {
+            get => _settingsManager.Settings.IsHighProcessPriorityEnabled;
+            set
+            {
+                _settingsManager.Settings.IsHighProcessPriorityEnabled = value;
+                OnPropertyChanged(nameof(IsHighProcessPriorityEnabled));
+                ProcessHelper.SetHighPriority(value);
 
                 _settingsManager.SaveSettings();
             }

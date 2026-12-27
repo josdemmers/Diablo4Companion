@@ -1825,6 +1825,15 @@ namespace D4Companion.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to High process priority.
+        /// </summary>
+        internal static string rsHighProcessPriority {
+            get {
+                return ResourceManager.GetString("rsHighProcessPriority", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Launch Minimized.
         /// </summary>
         internal static string rsLaunchMinimized {
@@ -2136,6 +2145,15 @@ namespace D4Companion.Localization {
         internal static string rsToolTipGitHubWiki {
             get {
                 return ResourceManager.GetString("rsToolTipGitHubWiki", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Run with high process priority. Scanning is faster while the game has focus, but the game may stutter..
+        /// </summary>
+        internal static string rsTooltipHighProcessPriority {
+            get {
+                return ResourceManager.GetString("rsTooltipHighProcessPriority", resourceCulture);
             }
         }
         

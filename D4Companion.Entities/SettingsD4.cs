@@ -26,6 +26,7 @@ namespace D4Companion.Entities
         public bool IsAspectDetectionEnabled { get; set; } = true;
         public bool IsCollapsedParagonboardEnabled { get; set; } = false;
         public bool IsDebugInfoEnabled { get; set; } = false;
+        public bool IsHighProcessPriorityEnabled { get; set; } = false;
         public bool IsImportParagonD2CoreEnabled { get; set; } = true;
         public bool IsImportParagonD4BuildsEnabled { get; set; } = true;
         public bool IsImportParagonInfinityBuildsEnabled { get; set; } = true;

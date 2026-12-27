@@ -48,6 +48,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -125,12 +126,25 @@
                 <mah:ToggleSwitch 
                     Grid.Row="6" Grid.Column="0"
                     Margin="0 0 0 0"
+                    IsOn="{Binding IsHighProcessPriorityEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    OffContent="{loc:LocExtension rsHighProcessPriority}"
+                    OnContent="{loc:LocExtension rsHighProcessPriority}"
+                    ToolTip="{loc:LocExtension rsTooltipHighProcessPriority}"/>
+                <Label 
+                    Grid.Row="6" Grid.Column="2"
+                    Margin="0 0 5 0" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="{loc:LocExtension rsTooltipHighProcessPriority}">
+                    <iconPacks:PackIconMaterial Kind="InformationOutline" Width="16" Height="16"/>
+                </Label>
+
+                <mah:ToggleSwitch 
+                    Grid.Row="7" Grid.Column="0"
+                    Margin="0 0 0 0"
                     IsOn="{Binding IsControllerModeEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                     OffContent="{loc:LocExtension rsCapControllerMode}"
                     OnContent="{loc:LocExtension rsCapControllerMode}"
                     ToolTip="{loc:LocExtension rsTooltipControllerMode}"/>
                 <Button 
-                    Grid.Row="6" Grid.Column="1"
+                    Grid.Row="7" Grid.Column="1"
                     HorizontalAlignment="Right" 
                     VerticalAlignment="Center" 
                     BorderThickness="0" 
@@ -140,7 +154,7 @@
                     <iconPacks:PackIconMaterial Width="15" Height="15" Kind="Cog" />
                 </Button>
                 <Label 
-                    Grid.Row="6" Grid.Column="2"
+                    Grid.Row="7" Grid.Column="2"
                     Margin="0 0 5 0" 
                     HorizontalAlignment="Right" 
                     VerticalAlignment="Center" 
@@ -149,14 +163,14 @@
                 </Label>
 
                 <mah:ToggleSwitch 
-                    Grid.Row="7" Grid.Column="0"
+                    Grid.Row="8" Grid.Column="0"
                     Margin="0 0 0 0"
                     IsOn="{Binding IsParagonModeActive, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                     OffContent="{loc:LocExtension rsCapParagonMode}"
                     OnContent="{loc:LocExtension rsCapParagonMode}"
                     ToolTip="{loc:LocExtension rsTooltipParagonMode}"/>
                 <Button 
-                    Grid.Row="7" Grid.Column="1"
+                    Grid.Row="8" Grid.Column="1"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center" 
                     BorderThickness="0" 
@@ -165,16 +179,16 @@
                     <iconPacks:PackIconMaterial Width="15" Height="15" Kind="Cog" />
                 </Button>
                 <Label 
-                    Grid.Row="7" Grid.Column="2"
+                    Grid.Row="8" Grid.Column="2"
                     Margin="0 0 5 0" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="{loc:LocExtension rsTooltipParagonMode}">
                     <iconPacks:PackIconMaterial Kind="InformationOutline" Width="16" Height="16"/>
                 </Label>
 
                 <Label 
-                    Grid.Row="8" Grid.Column="0"
+                    Grid.Row="9" Grid.Column="0"
                     Content="{loc:LocExtension rsCapManageColors}" />
                 <Button 
-                    Grid.Row="8" Grid.Column="1"
+                    Grid.Row="9" Grid.Column="1"
                     HorizontalAlignment="Right" 
                     VerticalAlignment="Center" 
                     BorderThickness="0"
@@ -184,16 +198,16 @@
                     <iconPacks:PackIconMaterial Width="15" Height="15" Kind="Cog" />
                 </Button>
                 <Label 
-                    Grid.Row="8" Grid.Column="2"
+                    Grid.Row="9" Grid.Column="2"
                     Margin="0 0 5 0" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="{loc:LocExtension rsTooltipManageColors}">
                     <iconPacks:PackIconMaterial Kind="InformationOutline" Width="16" Height="16"/>
                 </Label>
 
                 <Label 
-                    Grid.Row="9" Grid.Column="0"
+                    Grid.Row="10" Grid.Column="0"
                     Content="{loc:LocExtension rsCapHotkeys}" />
                 <Button 
-                    Grid.Row="9" Grid.Column="1"
+                    Grid.Row="10" Grid.Column="1"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center" 
                     BorderThickness="0"
@@ -203,17 +217,17 @@
                     <iconPacks:PackIconMaterial Width="15" Height="15" Kind="Cog" />
                 </Button>
                 <Label 
-                    Grid.Row="9" Grid.Column="2"
+                    Grid.Row="10" Grid.Column="2"
                     Margin="0 0 5 0" 
                     HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="{loc:LocExtension rsTooltipManageHotkeys}">
                     <iconPacks:PackIconMaterial Kind="InformationOutline" Width="16" Height="16"/>
                 </Label>
 
                 <Label 
-                    Grid.Row="10" Grid.Column="0"
+                    Grid.Row="11" Grid.Column="0"
                     Content="{loc:LocExtension rsCapOverlayConfig}" />
                 <Button 
-                    Grid.Row="10" Grid.Column="1"
+                    Grid.Row="11" Grid.Column="1"
                     HorizontalAlignment="Right" 
                     VerticalAlignment="Center" 
                     BorderThickness="0" 
@@ -223,7 +237,7 @@
                     <iconPacks:PackIconMaterial Width="15" Height="15" Kind="Cog" />
                 </Button>
                 <Label 
-                    Grid.Row="10" Grid.Column="2"
+                    Grid.Row="11" Grid.Column="2"
                     Margin="0 0 5 0" 
                     HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="{loc:LocExtension rsTooltipOverlayConfig}">
                     <iconPacks:PackIconMaterial Kind="InformationOutline" Width="16" Height="16"/>

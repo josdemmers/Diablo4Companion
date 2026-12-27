@@ -555,6 +555,15 @@ namespace D4Companion.Services
             }
         }
 
+        // Mat.ToBitmap() passes only the native data pointer on, so the GC can free the Mat while
+        // its pixels are being copied (AccessViolation). Keep the Mat alive until the copy is done.
+        private static Bitmap ToBitmap(Mat mat)
+        {
+            var bitmap = mat.ToBitmap();
+            GC.KeepAlive(mat);
+            return bitmap;
+        }
+
         private static Mat Crop(Mat source, Rectangle area)
         {
             using var view = new Mat(source, area);
@@ -665,7 +674,7 @@ namespace D4Companion.Services
             {
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemTooltipReadyMessage(new ScreenProcessItemTooltipReadyMessageParams
                 {
-                    ProcessedScreen = currentScreen.ToBitmap()
+                    ProcessedScreen = ToBitmap(currentScreen)
                 }));
             }
 
@@ -780,7 +789,7 @@ namespace D4Companion.Services
             {
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemTypeReadyMessage(new ScreenProcessItemTypeReadyMessageParams
                 {
-                    ProcessedScreen = area.ToBitmap()
+                    ProcessedScreen = ToBitmap(area)
                 }));
             }
             
@@ -796,7 +805,7 @@ namespace D4Companion.Services
         {
             //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
 
-            string rawText = _ocrHandler.ConvertToTextUpperTooltipSection(areaImageSource.ToBitmap());
+            string rawText = _ocrHandler.ConvertToTextUpperTooltipSection(ToBitmap(areaImageSource));
             OcrResult ocrResultPower = _ocrHandler.ConvertToPower(rawText);
             OcrResultItemType ocrResultItemType = _ocrHandler.ConvertToItemType(rawText);
 
@@ -847,7 +856,7 @@ namespace D4Companion.Services
             {
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemAffixLocationsReadyMessage(new ScreenProcessItemAffixLocationsReadyMessageParams
                 {
-                    ProcessedScreen = currentScreenTooltip.ToBitmap()
+                    ProcessedScreen = ToBitmap(currentScreenTooltip!)
                 }));
             }
 
@@ -1024,7 +1033,7 @@ namespace D4Companion.Services
 
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemAffixAreasReadyMessage(new ScreenProcessItemAffixAreasReadyMessageParams
                 {
-                    ProcessedScreen = currentScreenTooltip.ToBitmap()
+                    ProcessedScreen = ToBitmap(currentScreenTooltip)
                 }));
             }
 
@@ -1220,7 +1229,7 @@ namespace D4Companion.Services
             itemAffixResult.AreaIndex = index;
             ocrResultDescriptor.AreaIndex = index;
 
-            string rawText = _ocrHandler.ConvertToText(areaImageSource.ToBitmap());
+            string rawText = _ocrHandler.ConvertToText(ToBitmap(areaImageSource));
 
             OcrResultAffix ocrResult = 
                 itemType.Equals(ItemTypeConstants.Sigil) ? _ocrHandler.ConvertToSigil(rawText) :
@@ -1299,7 +1308,7 @@ namespace D4Companion.Services
             {
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemAspectLocationReadyMessage(new ScreenProcessItemAspectLocationReadyMessageParams
                 {
-                    ProcessedScreen = currentScreenTooltip.ToBitmap()
+                    ProcessedScreen = ToBitmap(currentScreenTooltip!)
                 }));
             }
 
@@ -1436,7 +1445,7 @@ namespace D4Companion.Services
 
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemAspectAreaReadyMessage(new ScreenProcessItemAspectAreaReadyMessageParams
                 {
-                    ProcessedScreen = currentScreenTooltip.ToBitmap()
+                    ProcessedScreen = ToBitmap(currentScreenTooltip)
                 }));
             }
 
@@ -1485,7 +1494,7 @@ namespace D4Companion.Services
             //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
 
             ItemAspectDescriptor itemAspectResult = new ItemAspectDescriptor();
-            string rawText = _ocrHandler.ConvertToText(areaImageSource.ToBitmap());
+            string rawText = _ocrHandler.ConvertToText(ToBitmap(areaImageSource));
             OcrResultAffix ocrResult = _ocrHandler.ConvertToAspect(rawText);
             itemAspectResult.ItemAspect = _affixManager.GetAspect(ocrResult.AffixId, itemType);
 
@@ -1533,7 +1542,7 @@ namespace D4Companion.Services
             //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
 
             ItemAspectDescriptor itemUniqueAspectResult = new ItemAspectDescriptor();
-            string rawText = _ocrHandler.ConvertToText(areaImageSource.ToBitmap());
+            string rawText = _ocrHandler.ConvertToText(ToBitmap(areaImageSource));
             OcrResultAffix ocrResult = _ocrHandler.ConvertToUnique(rawText);
             itemUniqueAspectResult.ItemAspect = _affixManager.GetUnique(ocrResult.AffixId, itemType);
 
@@ -1592,7 +1601,7 @@ namespace D4Companion.Services
             {
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemSocketLocationsReadyMessage(new ScreenProcessItemSocketLocationsReadyMessageParams
                 {
-                    ProcessedScreen = currentScreenTooltip.ToBitmap()
+                    ProcessedScreen = ToBitmap(currentScreenTooltip!)
                 }));
             }
 
@@ -1721,7 +1730,7 @@ namespace D4Companion.Services
             {
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemSplitterLocationsReadyMessage(new ScreenProcessItemSplitterLocationsReadyMessageParams
                 {
-                    ProcessedScreen = currentScreenTooltip.ToBitmap()
+                    ProcessedScreen = ToBitmap(currentScreenTooltip!)
                 }));
             }
 

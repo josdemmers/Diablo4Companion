@@ -12,6 +12,7 @@ using System.Collections.Concurrent;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Windows.Media;
 
 namespace D4Companion.Services
@@ -29,6 +30,12 @@ namespace D4Companion.Services
         private int _mouseCoordsY;
         private Mat? _currentScreenTooltip;
         private Mat? _currentScreenTooltipFilter;
+        // Where the last full search found the tooltip, in screen coordinates.
+        private (string Template, Point Position, Point Mouse)? _previousTooltipMatch;
+        private const int PreviousTooltipMargin = 10;
+        // OCR text by image content, so unchanged areas are not read again.
+        private const int OcrCacheLimit = 200;
+        private readonly ConcurrentDictionary<string, string> _ocrTextCache = new();
         private ItemTooltipDescriptor _currentTooltip = new ItemTooltipDescriptor();
         Dictionary<string, Mat> _imageListItemTooltips = new Dictionary<string, Mat>();
         Dictionary<string, Mat> _imageListItemAffixLocations = new Dictionary<string, Mat>();
@@ -330,6 +337,8 @@ namespace D4Companion.Services
                 if (_updateAvailableImages || _updateBrightnessThreshold)
                 {
                     LoadImageList();
+                    _ocrTextCache.Clear();
+                    _previousTooltipMatch = null;
                     _updateAvailableImages = false;
                     _updateBrightnessThreshold = false;
                 }
@@ -519,6 +528,23 @@ namespace D4Companion.Services
             }
         }
 
+        private string ReadText(Mat area, bool isUpperTooltipSection = false)
+        {
+            // Clone, because the data of a sub-area is not continuous.
+            using var pixels = area.Clone();
+            string hash = Convert.ToHexString(SHA256.HashData(pixels.GetRawData()));
+            string key = $"{isUpperTooltipSection}:{area.Width}x{area.Height}:{hash}";
+
+            if (_ocrTextCache.TryGetValue(key, out string? text)) return text;
+
+            using var bitmap = EmguHelper.ToBitmap(pixels);
+            text = isUpperTooltipSection ? _ocrHandler.ConvertToTextUpperTooltipSection(bitmap) : _ocrHandler.ConvertToText(bitmap);
+
+            if (_ocrTextCache.Count >= OcrCacheLimit) _ocrTextCache.Clear();
+            _ocrTextCache[key] = text;
+            return text;
+        }
+
         private static (double Similarity, Point Location) FindMatchTemplate(Mat image, Mat template)
         {
             var minVal = 0.0;
@@ -581,34 +607,37 @@ namespace D4Companion.Services
                 _imageListItemTooltips.Keys.ToList().FindAll(t => (t.StartsWith("tooltip_gc_", StringComparison.OrdinalIgnoreCase) || t.StartsWith("tooltip_kb_", StringComparison.OrdinalIgnoreCase)) && _systemPresetManager.IsControllerActive(t)) :
                 _imageListItemTooltips.Keys.ToList().FindAll(t => t.StartsWith("tooltip_kb_", StringComparison.OrdinalIgnoreCase));
 
-            ConcurrentBag<ItemTooltipDescriptor> itemTooltipBag = new ConcurrentBag<ItemTooltipDescriptor>();
-            Parallel.ForEach(tooltipImagesFiltered, itemTooltip =>
-            {
-                itemTooltipBag.Add(FindTooltip(currentScreenFilter, itemTooltip));
-            });
+            int offsetX = _settingsManager.Settings.ControllerMode ? 0 : scanPosX;
+            int offsetY = _settingsManager.Settings.ControllerMode ? 0 : scanPosY;
 
-            // Sort results by similarity
-            var itemTooltips = itemTooltipBag.ToList();
-            itemTooltips.Sort((x, y) =>
-            {
-                return x.Similarity < y.Similarity ? -1 : x.Similarity > y.Similarity ? 1 : 0;
-            });
+            // While the mouse rests on an item, first check where the tooltip was found before.
+            var itemTooltip = FindTooltipAtPreviousPosition(currentScreenFilter, tooltipImagesFiltered, offsetX, offsetY);
 
-            foreach (var itemTooltip in itemTooltips)
+            if (itemTooltip == null)
             {
-                if (itemTooltip.Location.IsEmpty) continue;
+                ConcurrentBag<(string Template, ItemTooltipDescriptor Tooltip)> itemTooltipBag = new();
+                Parallel.ForEach(tooltipImagesFiltered, template =>
+                {
+                    itemTooltipBag.Add((template, FindTooltip(currentScreenFilter, template)));
+                });
 
+                // Best result by similarity
+                var best = itemTooltipBag.Where(t => !t.Tooltip.Location.IsEmpty).OrderBy(t => t.Tooltip.Similarity).FirstOrDefault();
+                itemTooltip = best.Tooltip;
+                _previousTooltipMatch = itemTooltip == null ? null :
+                    (best.Template, new Point(itemTooltip.Location.X + offsetX, itemTooltip.Location.Height + offsetY), new Point(_mouseCoordsX, _mouseCoordsY));
+            }
+
+            if (itemTooltip != null)
+            {
                 _currentTooltip.Location = itemTooltip.Location;
-                _currentTooltip.OffsetX = _settingsManager.Settings.ControllerMode ? 0 : scanPosX;
-                _currentTooltip.OffsetY = _settingsManager.Settings.ControllerMode ? 0 : scanPosY;
+                _currentTooltip.OffsetX = offsetX;
+                _currentTooltip.OffsetY = offsetY;
 
                 if (IsDebugInfoEnabled)
                 {
                     CvInvoke.Rectangle(currentScreen, itemTooltip.Location, new MCvScalar(0, 0, 255), 2);
                 }
-
-                // Skip foreach after the first valid tooltip is found.
-                break;
             }
 
             if (IsDebugInfoEnabled)
@@ -642,6 +671,32 @@ namespace D4Companion.Services
             _logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}: Elapsed time: {elapsedMs}");
 
             return result;
+        }
+
+        private ItemTooltipDescriptor? FindTooltipAtPreviousPosition(Mat currentScreen, List<string> templates, int offsetX, int offsetY)
+        {
+            // Not used in controller mode, the mouse says nothing about the selected item there.
+            if (_settingsManager.Settings.ControllerMode || _previousTooltipMatch is not { } previous) return null;
+            if (!templates.Contains(previous.Template)) return null;
+            if (Math.Abs(_mouseCoordsX - previous.Mouse.X) > PreviousTooltipMargin ||
+                Math.Abs(_mouseCoordsY - previous.Mouse.Y) > PreviousTooltipMargin) return null;
+
+            var template = _imageListItemTooltips[previous.Template];
+            var area = new Rectangle(previous.Position.X - offsetX, previous.Position.Y - offsetY, template.Width, template.Height);
+            area.Inflate(PreviousTooltipMargin, PreviousTooltipMargin);
+            area.Intersect(new Rectangle(0, 0, currentScreen.Width, currentScreen.Height));
+            if (area.Width < template.Width || area.Height < template.Height) return null;
+
+            using var searchArea = new Mat(currentScreen, area);
+            var tooltip = FindTooltip(searchArea, previous.Template);
+            if (tooltip.Location.IsEmpty) return null;
+
+            // Translate back to the coordinates of the whole scan area. Height holds the y-position.
+            var location = tooltip.Location;
+            location.X += area.X;
+            location.Height += area.Y;
+            tooltip.Location = location;
+            return tooltip;
         }
 
         private ItemTooltipDescriptor FindTooltip(Mat currentScreen, string currentItemTooltip)
@@ -746,7 +801,7 @@ namespace D4Companion.Services
         {
             //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
 
-            string rawText = _ocrHandler.ConvertToTextUpperTooltipSection(EmguHelper.ToBitmap(areaImageSource));
+            string rawText = ReadText(areaImageSource, isUpperTooltipSection: true);
             OcrResult ocrResultPower = _ocrHandler.ConvertToPower(rawText);
             OcrResultItemType ocrResultItemType = _ocrHandler.ConvertToItemType(rawText);
 
@@ -1170,7 +1225,7 @@ namespace D4Companion.Services
             itemAffixResult.AreaIndex = index;
             ocrResultDescriptor.AreaIndex = index;
 
-            string rawText = _ocrHandler.ConvertToText(EmguHelper.ToBitmap(areaImageSource));
+            string rawText = ReadText(areaImageSource);
 
             OcrResultAffix ocrResult = 
                 itemType.Equals(ItemTypeConstants.Sigil) ? _ocrHandler.ConvertToSigil(rawText) :
@@ -1435,7 +1490,7 @@ namespace D4Companion.Services
             //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
 
             ItemAspectDescriptor itemAspectResult = new ItemAspectDescriptor();
-            string rawText = _ocrHandler.ConvertToText(EmguHelper.ToBitmap(areaImageSource));
+            string rawText = ReadText(areaImageSource);
             OcrResultAffix ocrResult = _ocrHandler.ConvertToAspect(rawText);
             itemAspectResult.ItemAspect = _affixManager.GetAspect(ocrResult.AffixId, itemType);
 
@@ -1483,7 +1538,7 @@ namespace D4Companion.Services
             //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
 
             ItemAspectDescriptor itemUniqueAspectResult = new ItemAspectDescriptor();
-            string rawText = _ocrHandler.ConvertToText(EmguHelper.ToBitmap(areaImageSource));
+            string rawText = ReadText(areaImageSource);
             OcrResultAffix ocrResult = _ocrHandler.ConvertToUnique(rawText);
             itemUniqueAspectResult.ItemAspect = _affixManager.GetUnique(ocrResult.AffixId, itemType);
 

@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
 using D4Companion.Constants;
 using D4Companion.Entities;
+using D4Companion.Helpers;
 using D4Companion.Interfaces;
 using D4Companion.Messages;
 using Emgu.CV;
@@ -245,10 +246,10 @@ namespace D4Companion.Services
 
                     foreach (string fileName in fileEntries)
                     {
-                        var image = LoadGray(fileName);
+                        var image = EmguHelper.LoadGray(fileName);
                         if (applyBinaryThreshold) 
                         {
-                            image = ThresholdInv(image);
+                            image = EmguHelper.ThresholdInv(image, _settingsManager.Settings.ThresholdMin, _settingsManager.Settings.ThresholdMax);
                         }
 
                         imageDictionary.TryAdd(Path.GetFileName(fileName).ToLower(), image);
@@ -518,66 +519,6 @@ namespace D4Companion.Services
             }
         }
 
-        private static Mat ToGray(Mat source)
-        {
-            var result = new Mat();
-            CvInvoke.CvtColor(source, result, ColorConversion.Bgr2Gray);
-            return result;
-        }
-
-        private static Mat GrayToBgr(Mat source)
-        {
-            var result = new Mat();
-            CvInvoke.CvtColor(source, result, ColorConversion.Gray2Bgr);
-            return result;
-        }
-
-        private static Mat LoadGray(string fileName)
-        {
-            using var color = new Mat(fileName, ImreadModes.ColorBgr);
-            return ToGray(color);
-        }
-
-        // Do not use Bitmap.ToMat() here, it does not support Format32bppPArgb screen captures.
-        private static Mat ToBgr(Bitmap bitmap)
-        {
-            var data = bitmap.LockBits(new Rectangle(Point.Empty, bitmap.Size),
-                System.Drawing.Imaging.ImageLockMode.ReadOnly,
-                System.Drawing.Imaging.PixelFormat.Format24bppRgb);
-            try
-            {
-                using var view = new Mat(data.Height, data.Width, DepthType.Cv8U, 3, data.Scan0, data.Stride);
-                return view.Clone();
-            }
-            finally
-            {
-                bitmap.UnlockBits(data);
-            }
-        }
-
-        // Mat.ToBitmap() passes only the native data pointer on, so the GC can free the Mat while
-        // its pixels are being copied (AccessViolation). Keep the Mat alive until the copy is done.
-        private static Bitmap ToBitmap(Mat mat)
-        {
-            var bitmap = mat.ToBitmap();
-            GC.KeepAlive(mat);
-            return bitmap;
-        }
-
-        private static Mat Crop(Mat source, Rectangle area)
-        {
-            using var view = new Mat(source, area);
-            return view.Clone();
-        }
-
-        private Mat ThresholdInv(Mat source)
-        {
-            var result = new Mat();
-            CvInvoke.Threshold(source, result, _settingsManager.Settings.ThresholdMin,
-                _settingsManager.Settings.ThresholdMax, ThresholdType.BinaryInv);
-            return result;
-        }
-
         private static (double Similarity, Point Location) FindMatchTemplate(Mat image, Mat template)
         {
             var minVal = 0.0;
@@ -626,14 +567,14 @@ namespace D4Companion.Services
             int scanPosY = currentScreenBitmap.Height - scanHeigth;
             scanPosX = Math.Max(0, _mouseCoordsX - (scanWidth / 2));
             scanPosX = scanPosX + scanWidth >= currentScreenBitmap.Width ? currentScreenBitmap.Width - scanWidth : scanPosX;
-            var currentScreenSource = ToBgr(currentScreenBitmap);
-            var currentScreen = _settingsManager.Settings.ControllerMode ? currentScreenSource.Clone() : Crop(currentScreenSource, new Rectangle(scanPosX, scanPosY, scanWidth, scanHeigth));
+            var currentScreenSource = EmguHelper.ToBgr(currentScreenBitmap);
+            var currentScreen = _settingsManager.Settings.ControllerMode ? currentScreenSource.Clone() : EmguHelper.Crop(currentScreenSource, new Rectangle(scanPosX, scanPosY, scanWidth, scanHeigth));
 
             // Handle window resize issues
             if (currentScreen.Width == 1) return false;
 
             // Convert the image to grayscale
-            var currentScreenFilter = ToGray(currentScreen);
+            var currentScreenFilter = EmguHelper.ToGray(currentScreen);
 
             // Filter Tooltip images
             var tooltipImagesFiltered = _settingsManager.Settings.ControllerMode ?
@@ -674,7 +615,7 @@ namespace D4Companion.Services
             {
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemTooltipReadyMessage(new ScreenProcessItemTooltipReadyMessageParams
                 {
-                    ProcessedScreen = ToBitmap(currentScreen)
+                    ProcessedScreen = EmguHelper.ToBitmap(currentScreen)
                 }));
             }
 
@@ -691,8 +632,8 @@ namespace D4Companion.Services
                 location.X += _currentTooltip.OffsetX;
                 location.Y = 0;
 
-                _currentScreenTooltip = Crop(currentScreenSource, location);
-                _currentScreenTooltipFilter = ThresholdInv(ToGray(_currentScreenTooltip));
+                _currentScreenTooltip = EmguHelper.Crop(currentScreenSource, location);
+                _currentScreenTooltipFilter = EmguHelper.ThresholdInv(EmguHelper.ToGray(_currentScreenTooltip), _settingsManager.Settings.ThresholdMin, _settingsManager.Settings.ThresholdMax);
             }
 
             watch.Stop();
@@ -789,7 +730,7 @@ namespace D4Companion.Services
             {
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemTypeReadyMessage(new ScreenProcessItemTypeReadyMessageParams
                 {
-                    ProcessedScreen = ToBitmap(area)
+                    ProcessedScreen = EmguHelper.ToBitmap(area)
                 }));
             }
             
@@ -805,7 +746,7 @@ namespace D4Companion.Services
         {
             //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
 
-            string rawText = _ocrHandler.ConvertToTextUpperTooltipSection(ToBitmap(areaImageSource));
+            string rawText = _ocrHandler.ConvertToTextUpperTooltipSection(EmguHelper.ToBitmap(areaImageSource));
             OcrResult ocrResultPower = _ocrHandler.ConvertToPower(rawText);
             OcrResultItemType ocrResultItemType = _ocrHandler.ConvertToItemType(rawText);
 
@@ -825,8 +766,8 @@ namespace D4Companion.Services
 
             bool IsDebugInfoEnabled = _settingsManager.Settings.IsDebugInfoEnabled;
 
-            var currentScreenTooltipFilter = Crop(_currentScreenTooltipFilter!, new Rectangle(0, 0, _currentScreenTooltip!.Width / 7, _currentScreenTooltip.Height));
-            Mat? currentScreenTooltip = IsDebugInfoEnabled ? GrayToBgr(currentScreenTooltipFilter) : null;
+            var currentScreenTooltipFilter = EmguHelper.Crop(_currentScreenTooltipFilter!, new Rectangle(0, 0, _currentScreenTooltip!.Width / 7, _currentScreenTooltip.Height));
+            Mat? currentScreenTooltip = IsDebugInfoEnabled ? EmguHelper.GrayToBgr(currentScreenTooltipFilter) : null;
 
             ConcurrentBag<ItemAffixLocationDescriptor> itemAffixLocationBag = new ConcurrentBag<ItemAffixLocationDescriptor>();
             Parallel.ForEach(_imageListItemAffixLocations.Keys, itemAffixLocation =>
@@ -856,7 +797,7 @@ namespace D4Companion.Services
             {
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemAffixLocationsReadyMessage(new ScreenProcessItemAffixLocationsReadyMessageParams
                 {
-                    ProcessedScreen = ToBitmap(currentScreenTooltip!)
+                    ProcessedScreen = EmguHelper.ToBitmap(currentScreenTooltip!)
                 }));
             }
 
@@ -1025,7 +966,7 @@ namespace D4Companion.Services
 
             if (IsDebugInfoEnabled)
             {
-                var currentScreenTooltip = GrayToBgr(_currentScreenTooltipFilter!);
+                var currentScreenTooltip = EmguHelper.GrayToBgr(_currentScreenTooltipFilter!);
                 foreach (var area in _currentTooltip.ItemAffixAreas)
                 {
                     CvInvoke.Rectangle(currentScreenTooltip, area.Location, new MCvScalar(0, 0, 255), 2);
@@ -1033,7 +974,7 @@ namespace D4Companion.Services
 
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemAffixAreasReadyMessage(new ScreenProcessItemAffixAreasReadyMessageParams
                 {
-                    ProcessedScreen = ToBitmap(currentScreenTooltip)
+                    ProcessedScreen = EmguHelper.ToBitmap(currentScreenTooltip)
                 }));
             }
 
@@ -1229,7 +1170,7 @@ namespace D4Companion.Services
             itemAffixResult.AreaIndex = index;
             ocrResultDescriptor.AreaIndex = index;
 
-            string rawText = _ocrHandler.ConvertToText(ToBitmap(areaImageSource));
+            string rawText = _ocrHandler.ConvertToText(EmguHelper.ToBitmap(areaImageSource));
 
             OcrResultAffix ocrResult = 
                 itemType.Equals(ItemTypeConstants.Sigil) ? _ocrHandler.ConvertToSigil(rawText) :
@@ -1269,8 +1210,8 @@ namespace D4Companion.Services
 
             bool IsDebugInfoEnabled = _settingsManager.Settings.IsDebugInfoEnabled;
 
-            var currentScreenTooltipFilter = Crop(_currentScreenTooltipFilter!, new Rectangle(0, 0, _currentScreenTooltip!.Width / 7, _currentScreenTooltip.Height));
-            Mat? currentScreenTooltip = IsDebugInfoEnabled ? GrayToBgr(currentScreenTooltipFilter) : null;
+            var currentScreenTooltipFilter = EmguHelper.Crop(_currentScreenTooltipFilter!, new Rectangle(0, 0, _currentScreenTooltip!.Width / 7, _currentScreenTooltip.Height));
+            Mat? currentScreenTooltip = IsDebugInfoEnabled ? EmguHelper.GrayToBgr(currentScreenTooltipFilter) : null;
 
             ConcurrentBag<ItemAspectLocationDescriptor> itemAspectLocationBag = new ConcurrentBag<ItemAspectLocationDescriptor>();
             Parallel.ForEach(_imageListItemAspectLocations.Keys, itemAspectLocation =>
@@ -1308,7 +1249,7 @@ namespace D4Companion.Services
             {
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemAspectLocationReadyMessage(new ScreenProcessItemAspectLocationReadyMessageParams
                 {
-                    ProcessedScreen = ToBitmap(currentScreenTooltip!)
+                    ProcessedScreen = EmguHelper.ToBitmap(currentScreenTooltip!)
                 }));
             }
 
@@ -1440,12 +1381,12 @@ namespace D4Companion.Services
 
             if (IsDebugInfoEnabled)
             {
-                var currentScreenTooltip = GrayToBgr(_currentScreenTooltipFilter!);
+                var currentScreenTooltip = EmguHelper.GrayToBgr(_currentScreenTooltipFilter!);
                 CvInvoke.Rectangle(currentScreenTooltip, _currentTooltip.ItemAspectArea, new MCvScalar(0, 0, 255), 2);
 
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemAspectAreaReadyMessage(new ScreenProcessItemAspectAreaReadyMessageParams
                 {
-                    ProcessedScreen = ToBitmap(currentScreenTooltip)
+                    ProcessedScreen = EmguHelper.ToBitmap(currentScreenTooltip)
                 }));
             }
 
@@ -1494,7 +1435,7 @@ namespace D4Companion.Services
             //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
 
             ItemAspectDescriptor itemAspectResult = new ItemAspectDescriptor();
-            string rawText = _ocrHandler.ConvertToText(ToBitmap(areaImageSource));
+            string rawText = _ocrHandler.ConvertToText(EmguHelper.ToBitmap(areaImageSource));
             OcrResultAffix ocrResult = _ocrHandler.ConvertToAspect(rawText);
             itemAspectResult.ItemAspect = _affixManager.GetAspect(ocrResult.AffixId, itemType);
 
@@ -1542,7 +1483,7 @@ namespace D4Companion.Services
             //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
 
             ItemAspectDescriptor itemUniqueAspectResult = new ItemAspectDescriptor();
-            string rawText = _ocrHandler.ConvertToText(ToBitmap(areaImageSource));
+            string rawText = _ocrHandler.ConvertToText(EmguHelper.ToBitmap(areaImageSource));
             OcrResultAffix ocrResult = _ocrHandler.ConvertToUnique(rawText);
             itemUniqueAspectResult.ItemAspect = _affixManager.GetUnique(ocrResult.AffixId, itemType);
 
@@ -1570,8 +1511,8 @@ namespace D4Companion.Services
                 offsetY = _currentTooltip.ItemAffixLocations.Last().Location.Y;
             }
 
-            var currentScreenTooltipFilter = Crop(_currentScreenTooltipFilter!, new Rectangle(0, offsetY, _currentScreenTooltip!.Width / 5, _currentScreenTooltip.Height - offsetY));
-            Mat? currentScreenTooltip = IsDebugInfoEnabled ? GrayToBgr(currentScreenTooltipFilter) : null;
+            var currentScreenTooltipFilter = EmguHelper.Crop(_currentScreenTooltipFilter!, new Rectangle(0, offsetY, _currentScreenTooltip!.Width / 5, _currentScreenTooltip.Height - offsetY));
+            Mat? currentScreenTooltip = IsDebugInfoEnabled ? EmguHelper.GrayToBgr(currentScreenTooltipFilter) : null;
 
             ConcurrentBag<ItemSocketLocationDescriptor> itemSocketLocationBag = new ConcurrentBag<ItemSocketLocationDescriptor>();
             Parallel.ForEach(_imageListItemSocketLocations.Keys.Where(image => !image.Contains("mask")), itemSocketLocation =>
@@ -1601,7 +1542,7 @@ namespace D4Companion.Services
             {
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemSocketLocationsReadyMessage(new ScreenProcessItemSocketLocationsReadyMessageParams
                 {
-                    ProcessedScreen = ToBitmap(currentScreenTooltip!)
+                    ProcessedScreen = EmguHelper.ToBitmap(currentScreenTooltip!)
                 }));
             }
 
@@ -1686,8 +1627,8 @@ namespace D4Companion.Services
 
             int roiWidth = _currentScreenTooltip!.Width / 7;
             int roiStartX = (_currentScreenTooltip.Width / 2) - (roiWidth / 2);
-            var currentScreenTooltipFilter = Crop(_currentScreenTooltipFilter!, new Rectangle(roiStartX, 0, roiWidth, _currentScreenTooltip.Height));
-            Mat? currentScreenTooltip = IsDebugInfoEnabled ? GrayToBgr(currentScreenTooltipFilter) : null;
+            var currentScreenTooltipFilter = EmguHelper.Crop(_currentScreenTooltipFilter!, new Rectangle(roiStartX, 0, roiWidth, _currentScreenTooltip.Height));
+            Mat? currentScreenTooltip = IsDebugInfoEnabled ? EmguHelper.GrayToBgr(currentScreenTooltipFilter) : null;
 
             ConcurrentBag<ItemSplitterLocationDescriptor> itemSplitterLocationBag = new ConcurrentBag<ItemSplitterLocationDescriptor>();
             Parallel.ForEach(_imageListItemSplitterLocations.Keys, itemSplitterLocation =>
@@ -1730,7 +1671,7 @@ namespace D4Companion.Services
             {
                 WeakReferenceMessenger.Default.Send(new ScreenProcessItemSplitterLocationsReadyMessage(new ScreenProcessItemSplitterLocationsReadyMessageParams
                 {
-                    ProcessedScreen = ToBitmap(currentScreenTooltip!)
+                    ProcessedScreen = EmguHelper.ToBitmap(currentScreenTooltip!)
                 }));
             }
 

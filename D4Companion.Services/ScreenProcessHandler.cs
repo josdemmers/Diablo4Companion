@@ -364,6 +364,11 @@ namespace D4Companion.Services
 
                 bool result = FindTooltips(currentScreen);
 
+                if (result && _settingsManager.Settings.IsHighProcessPriorityEnabled)
+                {
+                    ProcessHelper.BoostPriority();
+                }
+
                 // First search for affix, aspect, and socket locations
                 // Those are used to set the affix areas and limit the search area for the item types.
                 if (result)

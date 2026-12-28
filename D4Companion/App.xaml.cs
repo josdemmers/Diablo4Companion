@@ -1,5 +1,4 @@
-﻿using D4Companion.Helpers;
-using D4Companion.Interfaces;
+﻿using D4Companion.Interfaces;
 using D4Companion.Services;
 using D4Companion.ViewModels;
 using LiveChartsCore;
@@ -80,11 +79,6 @@ namespace D4Companion
 
             SetupExceptionHandling();
 
-            // Only raise the priority. When disabled, keep whatever priority the user started the app with.
-            if (createdNew && Services.GetRequiredService<ISettingsManager>().Settings.IsHighProcessPriorityEnabled)
-            {
-                ProcessHelper.SetHighPriority(true);
-            }
         }
 
         #endregion

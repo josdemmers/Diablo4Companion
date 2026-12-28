@@ -2149,7 +2149,7 @@ namespace D4Companion.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Run with high process priority. Scanning is faster while the game has focus, but the game may stutter..
+        ///   Looks up a localized string similar to Run with high process priority for 30 seconds after a tooltip is detected. Scanning is faster while the game has focus, but the game may stutter..
         /// </summary>
         internal static string rsTooltipHighProcessPriority {
             get {

@@ -137,7 +137,7 @@ namespace D4Companion.ViewModels
             {
                 _settingsManager.Settings.IsHighProcessPriorityEnabled = value;
                 OnPropertyChanged(nameof(IsHighProcessPriorityEnabled));
-                ProcessHelper.SetHighPriority(value);
+                if (!value) ProcessHelper.RestorePriority();
 
                 _settingsManager.SaveSettings();
             }

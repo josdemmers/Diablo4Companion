@@ -89,6 +89,9 @@ namespace D4Companion
 
         private static void ConfigureLiveCharts()
         {
+            // Longer series names, like the optimizer's template names, would wrap in the chart tooltips.
+            LiveCharts.DefaultSettings.MaxTooltipsAndLegendsLabelsWidth = 400;
+
             LiveCharts.Configure(config => config.AddDarkTheme(theme =>
             {
                 // Runs after the dark theme's own initialization.
@@ -139,6 +142,7 @@ namespace D4Companion
             services.AddSingleton<IHttpClientHandler, HttpClientHandler>();
             services.AddSingleton<IOcrHandler, OcrHandler>();
             services.AddSingleton<IOverlayHandler, OverlayHandler>();
+            services.AddSingleton<IPresetOptimizer, PresetOptimizer>();
             services.AddSingleton<IReleaseManager, ReleaseManager>();
             services.AddSingleton<ISettingsManager, SettingsManager>();
             services.AddSingleton<IScreenCaptureHandler, ScreenCaptureHandler>();
@@ -153,6 +157,7 @@ namespace D4Companion
             services.AddTransient<DebugViewModel>();
             services.AddTransient<LoggingViewModel>();
             services.AddTransient<MainWindowViewModel>();
+            services.AddTransient<OptimizerViewModel>();
             services.AddTransient<SettingsViewModel>();
             services.AddTransient<ThumbnailWindowViewModel>();
             services.AddTransient<TradeViewModel>();

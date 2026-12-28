@@ -65,6 +65,7 @@ namespace D4Companion.ViewModels
             _settingsManager = settingsManager;
 
             // Init messages
+            WeakReferenceMessenger.Default.Register<BrightnessThresholdChangedMessage>(this, HandleBrightnessThresholdChangedMessage);
             WeakReferenceMessenger.Default.Register<ScreenProcessItemTooltipReadyMessage>(this, HandleScreenProcessItemTooltipReadyMessage);
             WeakReferenceMessenger.Default.Register<ScreenProcessItemTypeReadyMessage>(this, HandleScreenProcessItemTypeReadyMessage);
             WeakReferenceMessenger.Default.Register<ScreenProcessItemAffixLocationsReadyMessage>(this, HandleScreenProcessItemAffixLocationsReadyMessage);
@@ -511,6 +512,11 @@ namespace D4Companion.ViewModels
         // Start of Event handlers region
 
         #region Event handlers
+
+        private void HandleBrightnessThresholdChangedMessage(object recipient, BrightnessThresholdChangedMessage message)
+        {
+            Application.Current?.Dispatcher?.Invoke(() => OnPropertyChanged(nameof(ThresholdMin)));
+        }
 
         private void HandleScreenProcessItemTooltipReadyMessage(object recipient, ScreenProcessItemTooltipReadyMessage message)
         {

@@ -15,312 +15,376 @@
         <converters:AffixIdToDescriptionConverterForOcrResults x:Key="AffixIdToDescriptionConverterForOcrResults"/>
         <converters:AspectIdToDescriptionConverter x:Key="AspectIdToDescriptionConverter"/>
     </UserControl.Resources>
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
+    <TabControl>
+        <TabItem Header="{loc:LocExtension rsCapConfigTab}" mah:HeaderedControlHelper.HeaderFontSize="16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
-        <ScrollViewer Grid.Row="0"
-                      Grid.Column="0"
-                      MinWidth="230"
-                      Margin="5 5 5 5"
-                      Padding="0 0 5 0"
-                      HorizontalContentAlignment="Stretch"
-                      HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="0 0 0 0" Orientation="Vertical">
+                    <ScrollViewer Grid.Row="0"
+                                  Grid.Column="0"
+                                  MinWidth="230"
+                                  Margin="5 5 5 5"
+                                  Padding="0 0 5 0"
+                                  HorizontalContentAlignment="Stretch"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="0 0 0 0" Orientation="Vertical">
 
-                <StackPanel Orientation="Vertical" Margin="0 5 0 5" Background="#333333"
-                            Visibility="{Binding IsDevModeEnabled, Converter={x:Static converters:BooleanToVisibilityConverter.Instance}}">
-                    <StackPanel Orientation="Horizontal" Margin="0 5 0 0">
-                        <mah:ToggleSwitch
-                            Margin="0 0 0 0"
-                            IsOn="{Binding IsDebugScreenOpen, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            OffContent="{loc:LocExtension rsCapScreenshot}"
-                            OnContent="{loc:LocExtension rsCapScreenshot}"
-                            ToolTip="{loc:LocExtension rsTooltipDebugScreen}"/>
+                            <StackPanel Orientation="Vertical" Margin="0 5 0 5" Background="#333333"
+                                        Visibility="{Binding IsDevModeEnabled, Converter={x:Static converters:BooleanToVisibilityConverter.Instance}}">
+                                <StackPanel Orientation="Horizontal" Margin="0 5 0 0">
+                                    <mah:ToggleSwitch
+                                        Margin="0 0 0 0"
+                                        IsOn="{Binding IsDebugScreenOpen, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        OffContent="{loc:LocExtension rsCapScreenshot}"
+                                        OnContent="{loc:LocExtension rsCapScreenshot}"
+                                        ToolTip="{loc:LocExtension rsTooltipDebugScreen}"/>
 
-                        <Button Margin="4 0 0 0" Height="25" Width="25"
-                                Style="{StaticResource MahApps.Styles.Button.Circle}"
-                                Command="{Binding LoadDebugScreenImageCommand}"
-                                ToolTip="{loc:LocExtension rsTooltipDebugScreenLoadImage}">
-                            <iconPacks:PackIconMaterial Height="15" Width="15" Kind="FolderOpenOutline" />
-                        </Button>
+                                    <Button Margin="4 0 0 0" Height="25" Width="25"
+                                            Style="{StaticResource MahApps.Styles.Button.Circle}"
+                                            Command="{Binding LoadDebugScreenImageCommand}"
+                                            ToolTip="{loc:LocExtension rsTooltipDebugScreenLoadImage}">
+                                        <iconPacks:PackIconMaterial Height="15" Width="15" Kind="FolderOpenOutline" />
+                                    </Button>
 
-                        <Button Margin="4 0 0 0" Height="25" Width="25"
-                                Style="{StaticResource MahApps.Styles.Button.Circle}"
-                                Command="{Binding PreviousDebugScreenImageCommand}"
-                                ToolTip="{loc:LocExtension rsTooltipDebugScreenPreviousImage}">
-                            <iconPacks:PackIconMaterial Height="15" Width="15" Kind="ChevronLeft" />
-                        </Button>
+                                    <Button Margin="4 0 0 0" Height="25" Width="25"
+                                            Style="{StaticResource MahApps.Styles.Button.Circle}"
+                                            Command="{Binding PreviousDebugScreenImageCommand}"
+                                            ToolTip="{loc:LocExtension rsTooltipDebugScreenPreviousImage}">
+                                        <iconPacks:PackIconMaterial Height="15" Width="15" Kind="ChevronLeft" />
+                                    </Button>
 
-                        <Button Margin="4 0 0 0" Height="25" Width="25"
-                                Style="{StaticResource MahApps.Styles.Button.Circle}"
-                                Command="{Binding NextDebugScreenImageCommand}"
-                                ToolTip="{loc:LocExtension rsTooltipDebugScreenNextImage}">
-                            <iconPacks:PackIconMaterial Height="15" Width="15" Kind="ChevronRight" />
-                        </Button>
-                    </StackPanel>
+                                    <Button Margin="4 0 0 0" Height="25" Width="25"
+                                            Style="{StaticResource MahApps.Styles.Button.Circle}"
+                                            Command="{Binding NextDebugScreenImageCommand}"
+                                            ToolTip="{loc:LocExtension rsTooltipDebugScreenNextImage}">
+                                        <iconPacks:PackIconMaterial Height="15" Width="15" Kind="ChevronRight" />
+                                    </Button>
+                                </StackPanel>
 
-                    <TextBlock Margin="0 2 0 5"
-                               MaxWidth="225"
-                               HorizontalAlignment="Left"
-                               TextTrimming="CharacterEllipsis"
-                               Text="{Binding DebugScreenImageInfo}"
-                               ToolTip="{Binding DebugScreenImageInfo}"/>
-                </StackPanel>
+                                <TextBlock Margin="0 2 0 5"
+                                           MaxWidth="225"
+                                           HorizontalAlignment="Left"
+                                           TextTrimming="CharacterEllipsis"
+                                           Text="{Binding DebugScreenImageInfo}"
+                                           ToolTip="{Binding DebugScreenImageInfo}"/>
+                            </StackPanel>
                 
-                <StackPanel Orientation="Horizontal">
-                    <mah:ToggleSwitch 
-                        Margin="0 0 0 0"                 
-                        IsOn="{Binding IsDebugInfoEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                        OffContent="{loc:LocExtension rsCapOff}"
-                        OnContent="{loc:LocExtension rsCapOn}"
-                        ToolTip="{loc:LocExtension rsTooltipDebugToggle}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <mah:ToggleSwitch 
+                                    Margin="0 0 0 0"                 
+                                    IsOn="{Binding IsDebugInfoEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    OffContent="{loc:LocExtension rsCapOff}"
+                                    OnContent="{loc:LocExtension rsCapOn}"
+                                    ToolTip="{loc:LocExtension rsTooltipDebugToggle}"/>
 
-                    <Button Margin="4 0 0 0" Height="25" Width="25"
-                            Style="{StaticResource MahApps.Styles.Button.Circle}"
-                            Command="{Binding TakeScreenshotCommand}"
-                            ToolTip="{loc:LocExtension rsTooltipTakeScreenshot}">
-                        <iconPacks:PackIconMaterial Height="15" Width="15" Kind="CameraOutline" />
-                    </Button>
+                                <Button Margin="4 0 0 0" Height="25" Width="25"
+                                        Style="{StaticResource MahApps.Styles.Button.Circle}"
+                                        Command="{Binding TakeScreenshotCommand}"
+                                        ToolTip="{loc:LocExtension rsTooltipTakeScreenshot}">
+                                    <iconPacks:PackIconMaterial Height="15" Width="15" Kind="CameraOutline" />
+                                </Button>
 
-                    <Button Margin="4 0 0 0" Height="25" Width="25"
-                            Style="{StaticResource MahApps.Styles.Button.Circle}"
-                            Command="{Binding ExportDebugImagesCommand}"
-                            ToolTip="{loc:LocExtension rsTooltipExportDebugImages}">
-                        <iconPacks:PackIconMaterial Height="15" Width="15" Kind="Export" />
-                    </Button>
+                                <Button Margin="4 0 0 0" Height="25" Width="25"
+                                        Style="{StaticResource MahApps.Styles.Button.Circle}"
+                                        Command="{Binding ExportDebugImagesCommand}"
+                                        ToolTip="{loc:LocExtension rsTooltipExportDebugImages}">
+                                    <iconPacks:PackIconMaterial Height="15" Width="15" Kind="Export" />
+                                </Button>
 
-                    <Button Margin="4 0 0 0" Height="25" Width="25"
-                            Style="{StaticResource MahApps.Styles.Button.Circle}"
-                            Command="{Binding ReloadSystemPresetImagesCommand}"
-                            ToolTip="{loc:LocExtension rsTooltipRefreshSystemPreset}">
-                        <iconPacks:PackIconMaterial Height="15" Width="15" Kind="Refresh" />
-                    </Button>
-                </StackPanel>
+                                <Button Margin="4 0 0 0" Height="25" Width="25"
+                                        Style="{StaticResource MahApps.Styles.Button.Circle}"
+                                        Command="{Binding ReloadSystemPresetImagesCommand}"
+                                        ToolTip="{loc:LocExtension rsTooltipRefreshSystemPreset}">
+                                    <iconPacks:PackIconMaterial Height="15" Width="15" Kind="Refresh" />
+                                </Button>
+                            </StackPanel>
 
-                <StackPanel Orientation="Horizontal">
-                    <mah:ToggleSwitch 
-                        Margin="0 0 0 0"                 
-                        IsOn="{Binding IsTopMostEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                        OffContent="{loc:LocExtension rsCapTopMost}"
-                        OnContent="{loc:LocExtension rsCapTopMost}"
-                        ToolTip="{loc:LocExtension rsTooltipTopMost}"/>
-                </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <mah:ToggleSwitch 
+                                    Margin="0 0 0 0"                 
+                                    IsOn="{Binding IsTopMostEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    OffContent="{loc:LocExtension rsCapTopMost}"
+                                    OnContent="{loc:LocExtension rsCapTopMost}"
+                                    ToolTip="{loc:LocExtension rsTooltipTopMost}"/>
+                            </StackPanel>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapTooltipWidth}">
-                    <mah:NumericUpDown 
-                        Minimum="100"
-                        Maximum="1000"
-                        Interval="1"
-                        Value="{Binding TooltipWidth, UpdateSourceTrigger=PropertyChanged}" />
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapTooltipWidth}">
+                                <mah:NumericUpDown 
+                                    Minimum="100"
+                                    Maximum="1000"
+                                    Interval="1"
+                                    Value="{Binding TooltipWidth, UpdateSourceTrigger=PropertyChanged}" />
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapTooltipMaxHeight}">
-                    <mah:NumericUpDown 
-                        Minimum="100"
-                        Maximum="1000"
-                        Interval="1"
-                        Value="{Binding TooltipMaxHeight, UpdateSourceTrigger=PropertyChanged}" />
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapTooltipMaxHeight}">
+                                <mah:NumericUpDown 
+                                    Minimum="100"
+                                    Maximum="1000"
+                                    Interval="1"
+                                    Value="{Binding TooltipMaxHeight, UpdateSourceTrigger=PropertyChanged}" />
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapBrightnessThreshold}">
-                    <StackPanel Orientation="Vertical">
-                        <mah:NumericUpDown
-                            Margin="0 0 0 2"
-                            Minimum="0"
-                            Maximum="255"
-                            Interval="1"
-                            Value="{Binding ThresholdMin, UpdateSourceTrigger=PropertyChanged}" />
-                        <mah:NumericUpDown 
-                            Minimum="0"
-                            Maximum="255"
-                            Interval="1"
-                            Value="{Binding ThresholdMax, UpdateSourceTrigger=PropertyChanged}" />
-                    </StackPanel>
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapBrightnessThreshold}">
+                                <StackPanel Orientation="Vertical">
+                                    <mah:NumericUpDown
+                                        Margin="0 0 0 2"
+                                        Minimum="0"
+                                        Maximum="255"
+                                        Interval="1"
+                                        Value="{Binding ThresholdMin, UpdateSourceTrigger=PropertyChanged}" />
+                                    <mah:NumericUpDown 
+                                        Minimum="0"
+                                        Maximum="255"
+                                        Interval="1"
+                                        Value="{Binding ThresholdMax, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapTypeAreaOffsetLeft}">
-                    <mah:NumericUpDown 
-                        Minimum="0"
-                        Maximum="25"
-                        Interval="1"
-                        Value="{Binding Path=TypeAreaOffsetLeft, UpdateSourceTrigger=PropertyChanged}"/>
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapTypeAreaOffsetLeft}">
+                                <mah:NumericUpDown 
+                                    Minimum="0"
+                                    Maximum="25"
+                                    Interval="1"
+                                    Value="{Binding Path=TypeAreaOffsetLeft, UpdateSourceTrigger=PropertyChanged}"/>
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapTypeAreaOffsetRight}">
-                    <mah:NumericUpDown 
-                        Minimum="0"
-                        Maximum="250"
-                        Interval="1"
-                        Value="{Binding Path=TypeAreaOffsetRight, UpdateSourceTrigger=PropertyChanged}"/>
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapTypeAreaOffsetRight}">
+                                <mah:NumericUpDown 
+                                    Minimum="0"
+                                    Maximum="250"
+                                    Interval="1"
+                                    Value="{Binding Path=TypeAreaOffsetRight, UpdateSourceTrigger=PropertyChanged}"/>
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapAffixAreaHeightOffsetTop}">
-                    <mah:NumericUpDown 
-                        Minimum="0"
-                        Maximum="50"
-                        Interval="1"
-                        Value="{Binding Path=AffixAreaHeightOffsetTop, UpdateSourceTrigger=PropertyChanged}"/>
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapAffixAreaHeightOffsetTop}">
+                                <mah:NumericUpDown 
+                                    Minimum="0"
+                                    Maximum="50"
+                                    Interval="1"
+                                    Value="{Binding Path=AffixAreaHeightOffsetTop, UpdateSourceTrigger=PropertyChanged}"/>
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapAffixAreaHeightOffsetBottom}">
-                    <mah:NumericUpDown 
-                        Minimum="0"
-                        Maximum="50"
-                        Interval="1"
-                        Value="{Binding Path=AffixAreaHeightOffsetBottom, UpdateSourceTrigger=PropertyChanged}"/>
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapAffixAreaHeightOffsetBottom}">
+                                <mah:NumericUpDown 
+                                    Minimum="0"
+                                    Maximum="50"
+                                    Interval="1"
+                                    Value="{Binding Path=AffixAreaHeightOffsetBottom, UpdateSourceTrigger=PropertyChanged}"/>
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapAffixAspectAreaWidthOffset}">
-                    <mah:NumericUpDown 
-                        Minimum="0"
-                        Maximum="50"
-                        Interval="1"
-                        Value="{Binding Path=AffixAspectAreaWidthOffset, UpdateSourceTrigger=PropertyChanged}"/>
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapAffixAspectAreaWidthOffset}">
+                                <mah:NumericUpDown 
+                                    Minimum="0"
+                                    Maximum="50"
+                                    Interval="1"
+                                    Value="{Binding Path=AffixAspectAreaWidthOffset, UpdateSourceTrigger=PropertyChanged}"/>
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapAspectAreaHeightOffsetTop}">
-                    <mah:NumericUpDown 
-                        Minimum="0"
-                        Maximum="50"
-                        Interval="1"
-                        Value="{Binding Path=AspectAreaHeightOffsetTop, UpdateSourceTrigger=PropertyChanged}"/>
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapAspectAreaHeightOffsetTop}">
+                                <mah:NumericUpDown 
+                                    Minimum="0"
+                                    Maximum="50"
+                                    Interval="1"
+                                    Value="{Binding Path=AspectAreaHeightOffsetTop, UpdateSourceTrigger=PropertyChanged}"/>
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapAspectAreaMaxHeight}">
-                    <mah:NumericUpDown 
-                        Minimum="100"
-                        Maximum="999"
-                        Interval="1"
-                        Value="{Binding Path=AspectAreaMaxHeight, UpdateSourceTrigger=PropertyChanged}"/>
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapAspectAreaMaxHeight}">
+                                <mah:NumericUpDown 
+                                    Minimum="100"
+                                    Maximum="999"
+                                    Interval="1"
+                                    Value="{Binding Path=AspectAreaMaxHeight, UpdateSourceTrigger=PropertyChanged}"/>
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapMinimalOcrMatchType}">
-                    <mah:NumericUpDown 
-                        Minimum="1"
-                        Maximum="100"
-                        Interval="1"
-                        Value="{Binding Path=MinimalOcrMatchType, UpdateSourceTrigger=PropertyChanged}"/>
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapMinimalOcrMatchType}">
+                                <mah:NumericUpDown 
+                                    Minimum="1"
+                                    Maximum="100"
+                                    Interval="1"
+                                    Value="{Binding Path=MinimalOcrMatchType, UpdateSourceTrigger=PropertyChanged}"/>
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdTooltip}">
-                    <mah:NumericUpDown Minimum="0.01"
-                                       Maximum="0.09"
-                                       Interval="0.01"
-                                       StringFormat="N2"
-                                       Value="{Binding Path=ThresholdSimilarityTooltip, UpdateSourceTrigger=PropertyChanged}"/>
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdTooltip}">
+                                <mah:NumericUpDown Minimum="0.01"
+                                                   Maximum="0.09"
+                                                   Interval="0.01"
+                                                   StringFormat="N2"
+                                                   Value="{Binding Path=ThresholdSimilarityTooltip, UpdateSourceTrigger=PropertyChanged}"/>
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdAffixlocation}">
-                    <mah:NumericUpDown Minimum="0.01"
-                                       Maximum="0.09"
-                                       Interval="0.01"
-                                       StringFormat="N2"
-                                       Value="{Binding Path=ThresholdSimilarityAffixLocation, UpdateSourceTrigger=PropertyChanged}"/>
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdAffixlocation}">
+                                <mah:NumericUpDown Minimum="0.01"
+                                                   Maximum="0.09"
+                                                   Interval="0.01"
+                                                   StringFormat="N2"
+                                                   Value="{Binding Path=ThresholdSimilarityAffixLocation, UpdateSourceTrigger=PropertyChanged}"/>
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdAspectlocation}">
-                    <mah:NumericUpDown Minimum="0.01"
-                                       Maximum="0.09"
-                                       Interval="0.01"
-                                       StringFormat="N2"
-                                       Value="{Binding Path=ThresholdSimilarityAspectLocation, UpdateSourceTrigger=PropertyChanged}"/>
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdAspectlocation}">
+                                <mah:NumericUpDown Minimum="0.01"
+                                                   Maximum="0.09"
+                                                   Interval="0.01"
+                                                   StringFormat="N2"
+                                                   Value="{Binding Path=ThresholdSimilarityAspectLocation, UpdateSourceTrigger=PropertyChanged}"/>
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdSocketLocation}">
-                    <mah:NumericUpDown Minimum="0.01"
-                                       Maximum="0.09"
-                                       Interval="0.01"
-                                       StringFormat="N2"
-                                       Value="{Binding Path=ThresholdSimilaritySocketLocation, UpdateSourceTrigger=PropertyChanged}"/>
-                </mah:MetroHeader>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdSocketLocation}">
+                                <mah:NumericUpDown Minimum="0.01"
+                                                   Maximum="0.09"
+                                                   Interval="0.01"
+                                                   StringFormat="N2"
+                                                   Value="{Binding Path=ThresholdSimilaritySocketLocation, UpdateSourceTrigger=PropertyChanged}"/>
+                            </mah:MetroHeader>
 
-                <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdSplitterLocation}">
-                    <mah:NumericUpDown Minimum="0.01"
-                                       Maximum="0.09"
-                                       Interval="0.01"
-                                       StringFormat="N2"
-                                       Value="{Binding Path=ThresholdSimilaritySplitterLocation, UpdateSourceTrigger=PropertyChanged}"/>
-                </mah:MetroHeader>
-            </StackPanel>
-        </ScrollViewer>
+                            <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdSplitterLocation}">
+                                <mah:NumericUpDown Minimum="0.01"
+                                                   Maximum="0.09"
+                                                   Interval="0.01"
+                                                   StringFormat="N2"
+                                                   Value="{Binding Path=ThresholdSimilaritySplitterLocation, UpdateSourceTrigger=PropertyChanged}"/>
+                            </mah:MetroHeader>
+                        </StackPanel>
+                    </ScrollViewer>
 
-        <mah:FlipView Grid.Row="0" Grid.Column="1"
-                      x:Name="FlipView1st" Height="Auto" Margin="0 0 0 0"
-                      MouseHoverBorderEnabled="False"
-                      CircularNavigation="True"
-                      Background="{DynamicResource MahApps.Brushes.ThemeBackground}"
-                      Foreground="{DynamicResource MahApps.Brushes.ThemeBackground}"
-                      IndexHorizontalAlignment="Right"
-                      IndexPlacement="TopOverItem"
-                      ShowIndex="True"
-                      BannerBackground="{DynamicResource MahApps.Brushes.ThemeBackground}"
-                      BannerForeground="{DynamicResource MahApps.Brushes.ThemeForeground}"
-                      BannerOpacity="100">
-            <mah:FlipView.Items>
-                <mah:FlipViewItem Background="Transparent"
-                                  BannerText="{loc:LocExtension rsCapItemTooltip}"
-                                  BorderBrush="Black"
-                                  BorderThickness="0">
-                    <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemTooltip}" Margin="0 30 0 30" />
-                </mah:FlipViewItem>
-                <mah:FlipViewItem Background="Transparent"
-                                  BannerText="{loc:LocExtension rsCapItemType}"
-                                  BorderBrush="Black"
-                                  BorderThickness="0">
-                    <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemType}" Margin="0 30 0 30" />
-                </mah:FlipViewItem>
-                <mah:FlipViewItem Background="Transparent"
-                                  BannerText="{loc:LocExtension rsCapItemAffixesLocations}"
-                                  BorderBrush="Black"
-                                  BorderThickness="0">
-                    <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemAffixLocations}" Margin="0 30 0 30" />
-                </mah:FlipViewItem>
-                <mah:FlipViewItem Background="Transparent"
-                                  BannerText="{loc:LocExtension rsCapItemAffixesAreas}"
-                                  BorderBrush="Black"
-                                  BorderThickness="0">
-                    <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemAffixAreas}" Margin="0 30 0 30" />
-                </mah:FlipViewItem>
-                <mah:FlipViewItem Background="Transparent"
-                                  BannerText="{loc:LocExtension rsCapItemAspectLocation}"
-                                  BorderBrush="Black"
-                                  BorderThickness="0">
-                    <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemAspectLocation}" Margin="0 30 0 30" />
-                </mah:FlipViewItem>
-                <mah:FlipViewItem Background="Transparent"
-                                  BannerText="{loc:LocExtension rsCapItemAspectArea}"
-                                  BorderBrush="Black"
-                                  BorderThickness="0">
-                    <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemAspectArea}" Margin="0 30 0 30" />
-                </mah:FlipViewItem>
-                <mah:FlipViewItem Background="Transparent"
-                                  BannerText="{loc:LocExtension rsCapItemSocketLocations}"
-                                  BorderBrush="Black"
-                                  BorderThickness="0">
-                    <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemSocketLocations}" Margin="0 30 0 30" />
-                </mah:FlipViewItem>
-                <mah:FlipViewItem Background="Transparent"
-                                  BannerText="{loc:LocExtension rsCapItemSplitterLocations}"
-                                  BorderBrush="Black"
-                                  BorderThickness="0">
-                    <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemSplitterLocations}" Margin="0 30 0 30" />
-                </mah:FlipViewItem>
+                    <mah:FlipView Grid.Row="0" Grid.Column="1"
+                                  x:Name="FlipView1st" Height="Auto" Margin="0 0 0 0"
+                                  MouseHoverBorderEnabled="False"
+                                  CircularNavigation="True"
+                                  Background="{DynamicResource MahApps.Brushes.ThemeBackground}"
+                                  Foreground="{DynamicResource MahApps.Brushes.ThemeBackground}"
+                                  IndexHorizontalAlignment="Right"
+                                  IndexPlacement="TopOverItem"
+                                  ShowIndex="True"
+                                  BannerBackground="{DynamicResource MahApps.Brushes.ThemeBackground}"
+                                  BannerForeground="{DynamicResource MahApps.Brushes.ThemeForeground}"
+                                  BannerOpacity="100">
+                        <mah:FlipView.Items>
+                            <mah:FlipViewItem Background="Transparent"
+                                              BannerText="{loc:LocExtension rsCapItemTooltip}"
+                                              BorderBrush="Black"
+                                              BorderThickness="0">
+                                <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemTooltip}" Margin="0 30 0 30" />
+                            </mah:FlipViewItem>
+                            <mah:FlipViewItem Background="Transparent"
+                                              BannerText="{loc:LocExtension rsCapItemType}"
+                                              BorderBrush="Black"
+                                              BorderThickness="0">
+                                <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemType}" Margin="0 30 0 30" />
+                            </mah:FlipViewItem>
+                            <mah:FlipViewItem Background="Transparent"
+                                              BannerText="{loc:LocExtension rsCapItemAffixesLocations}"
+                                              BorderBrush="Black"
+                                              BorderThickness="0">
+                                <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemAffixLocations}" Margin="0 30 0 30" />
+                            </mah:FlipViewItem>
+                            <mah:FlipViewItem Background="Transparent"
+                                              BannerText="{loc:LocExtension rsCapItemAffixesAreas}"
+                                              BorderBrush="Black"
+                                              BorderThickness="0">
+                                <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemAffixAreas}" Margin="0 30 0 30" />
+                            </mah:FlipViewItem>
+                            <mah:FlipViewItem Background="Transparent"
+                                              BannerText="{loc:LocExtension rsCapItemAspectLocation}"
+                                              BorderBrush="Black"
+                                              BorderThickness="0">
+                                <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemAspectLocation}" Margin="0 30 0 30" />
+                            </mah:FlipViewItem>
+                            <mah:FlipViewItem Background="Transparent"
+                                              BannerText="{loc:LocExtension rsCapItemAspectArea}"
+                                              BorderBrush="Black"
+                                              BorderThickness="0">
+                                <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemAspectArea}" Margin="0 30 0 30" />
+                            </mah:FlipViewItem>
+                            <mah:FlipViewItem Background="Transparent"
+                                              BannerText="{loc:LocExtension rsCapItemSocketLocations}"
+                                              BorderBrush="Black"
+                                              BorderThickness="0">
+                                <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemSocketLocations}" Margin="0 30 0 30" />
+                            </mah:FlipViewItem>
+                            <mah:FlipViewItem Background="Transparent"
+                                              BannerText="{loc:LocExtension rsCapItemSplitterLocations}"
+                                              BorderBrush="Black"
+                                              BorderThickness="0">
+                                <Image Stretch="Uniform" StretchDirection="DownOnly" Source="{Binding ProcessedScreenItemSplitterLocations}" Margin="0 30 0 30" />
+                            </mah:FlipViewItem>
 
-                <mah:FlipViewItem Background="Transparent"
-                                  BannerText="{loc:LocExtension rsCapOcrResults}"
-                                  BorderBrush="Black"
-                                  BorderThickness="0">
-                    <ScrollViewer Margin="0 30 0 30" HorizontalAlignment="Center">
-                        <ItemsControl ItemsSource="{Binding OcrResultAffixes}" >
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
+                            <mah:FlipViewItem Background="Transparent"
+                                              BannerText="{loc:LocExtension rsCapOcrResults}"
+                                              BorderBrush="Black"
+                                              BorderThickness="0">
+                                <ScrollViewer Margin="0 30 0 30" HorizontalAlignment="Center">
+                                    <ItemsControl ItemsSource="{Binding OcrResultAffixes}" >
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
 
+                                                <Grid>
+                                                    <Border Width="600" Height="Auto" CornerRadius="5" Margin="5" Padding="0 5 0 5" Background="#333333">
+                                                        <Border.Effect>
+                                                            <DropShadowEffect ShadowDepth="1"/>
+                                                        </Border.Effect>
+                                                    </Border>
+                                                    <Border Width="600" Height="Auto" CornerRadius="5" Margin="5" Padding="0 5 0 5" Background="#333333">
+                                                        <Grid>
+                                                            <Grid.RowDefinitions>
+                                                                <RowDefinition Height="Auto" />
+                                                                <RowDefinition Height="Auto" />
+                                                                <RowDefinition Height="Auto" />
+                                                                <RowDefinition Height="Auto" />
+                                                                <RowDefinition Height="Auto" />
+                                                                <RowDefinition Height="*" />
+                                                            </Grid.RowDefinitions>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                            </Grid.ColumnDefinitions>
+
+                                                            <Label Grid.Row="0" Grid.Column="0" Content="{loc:LocExtension rsCapId}"/>
+                                                            <TextBox Grid.Row="0" Grid.Column="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
+                                                                     Text="{Binding OcrResult.AffixId}" ToolTip="{Binding OcrResult.AffixId}" >
+                                                            </TextBox>
+                                                            <Label Grid.Row="1" Grid.Column="0" Content="{loc:LocExtension rsCapText}"/>
+                                                            <TextBox Grid.Row="1" Grid.Column="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
+                                                                     Text="{Binding Path=OcrResult.AffixId, Converter={StaticResource AffixIdToDescriptionConverterForOcrResults}}" 
+                                                                     ToolTip="{Binding Path=OcrResult.AffixId, Converter={StaticResource AffixIdToDescriptionConverterForOcrResults}}" >
+                                                            </TextBox>
+                                                            <Label Grid.Row="2" Grid.Column="0" Content="{loc:LocExtension rsCapOCR}"/>
+                                                            <TextBox Grid.Row="2" Grid.Column="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
+                                                                     Text="{Binding OcrResult.Text}" ToolTip="{Binding OcrResult.Text}" >
+                                                            </TextBox>
+                                                            <Label Grid.Row="3" Grid.Column="0" Content="{loc:LocExtension rsCapOCRClean}"/>
+                                                            <TextBox Grid.Row="3" Grid.Column="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
+                                                                       Text="{Binding OcrResult.TextClean}" ToolTip="{Binding OcrResult.TextClean}" >
+                                                            </TextBox>
+                                                            <Label Grid.Row="4" Grid.Column="0" Content="{loc:LocExtension rsCapOCRValue}"/>
+                                                            <TextBox Grid.Row="4" Grid.Column="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
+                                                                     Text="{Binding OcrResult.TextValue}" ToolTip="{Binding OcrResult.TextValue}" >
+                                                            </TextBox>
+                                                        </Grid>
+                                                    </Border>
+                                                </Grid>
+
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel Orientation="Vertical"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </mah:FlipViewItem>
+
+                            <mah:FlipViewItem Background="Transparent"
+                                              BannerText="{loc:LocExtension rsCapAspectOcrResults}"
+                                              BorderBrush="Black"
+                                              BorderThickness="0">
+                                <ScrollViewer Margin="0 30 0 30">
                                     <Grid>
                                         <Border Width="600" Height="Auto" CornerRadius="5" Margin="5" Padding="0 5 0 5" Background="#333333">
                                             <Border.Effect>
@@ -334,7 +398,6 @@
                                                     <RowDefinition Height="Auto" />
                                                     <RowDefinition Height="Auto" />
                                                     <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
                                                     <RowDefinition Height="*" />
                                                 </Grid.RowDefinitions>
                                                 <Grid.ColumnDefinitions>
@@ -344,197 +407,141 @@
 
                                                 <Label Grid.Row="0" Grid.Column="0" Content="{loc:LocExtension rsCapId}"/>
                                                 <TextBox Grid.Row="0" Grid.Column="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
-                                                         Text="{Binding OcrResult.AffixId}" ToolTip="{Binding OcrResult.AffixId}" >
+                                                         Text="{Binding OcrResultAspect.AffixId}" ToolTip="{Binding OcrResultAspect.AffixId}" >
                                                 </TextBox>
                                                 <Label Grid.Row="1" Grid.Column="0" Content="{loc:LocExtension rsCapText}"/>
                                                 <TextBox Grid.Row="1" Grid.Column="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
-                                                         Text="{Binding Path=OcrResult.AffixId, Converter={StaticResource AffixIdToDescriptionConverterForOcrResults}}" 
-                                                         ToolTip="{Binding Path=OcrResult.AffixId, Converter={StaticResource AffixIdToDescriptionConverterForOcrResults}}" >
+                                                         Text="{Binding Path=OcrResultAspect.AffixId, Converter={StaticResource AspectIdToDescriptionConverter}}" 
+                                                         ToolTip="{Binding Path=OcrResultAspect.AffixId, Converter={StaticResource AspectIdToDescriptionConverter}}" >                                        
                                                 </TextBox>
                                                 <Label Grid.Row="2" Grid.Column="0" Content="{loc:LocExtension rsCapOCR}"/>
                                                 <TextBox Grid.Row="2" Grid.Column="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
-                                                         Text="{Binding OcrResult.Text}" ToolTip="{Binding OcrResult.Text}" >
+                                                         Text="{Binding OcrResultAspect.Text}" ToolTip="{Binding OcrResultAspect.Text}" >
                                                 </TextBox>
                                                 <Label Grid.Row="3" Grid.Column="0" Content="{loc:LocExtension rsCapOCRClean}"/>
                                                 <TextBox Grid.Row="3" Grid.Column="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
-                                                           Text="{Binding OcrResult.TextClean}" ToolTip="{Binding OcrResult.TextClean}" >
-                                                </TextBox>
-                                                <Label Grid.Row="4" Grid.Column="0" Content="{loc:LocExtension rsCapOCRValue}"/>
-                                                <TextBox Grid.Row="4" Grid.Column="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
-                                                         Text="{Binding OcrResult.TextValue}" ToolTip="{Binding OcrResult.TextValue}" >
+                                                         Text="{Binding OcrResultAspect.TextClean}" ToolTip="{Binding OcrResultAspect.TextClean}" >
                                                 </TextBox>
                                             </Grid>
                                         </Border>
                                     </Grid>
+                                </ScrollViewer>
+                            </mah:FlipViewItem>
 
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel Orientation="Vertical"/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                    </ScrollViewer>
-                </mah:FlipViewItem>
+                            <mah:FlipViewItem Background="Transparent"
+                                              BannerText="{loc:LocExtension rsCapItemTypePowerOcrResults}"
+                                              BorderBrush="Black"
+                                              BorderThickness="0">
+                                <ScrollViewer Margin="0 30 0 30">
+                                    <Grid>
+                                        <Border Width="600" Height="Auto" CornerRadius="5" Margin="5" Padding="0 5 0 5" Background="#333333">
+                                            <Border.Effect>
+                                                <DropShadowEffect ShadowDepth="1"/>
+                                            </Border.Effect>
+                                        </Border>
+                                        <Border Width="600" Height="Auto" CornerRadius="5" Margin="5" Padding="0 5 0 5" Background="#333333">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="*" />
+                                                </Grid.RowDefinitions>
 
-                <mah:FlipViewItem Background="Transparent"
-                                  BannerText="{loc:LocExtension rsCapAspectOcrResults}"
-                                  BorderBrush="Black"
-                                  BorderThickness="0">
-                    <ScrollViewer Margin="0 30 0 30">
-                        <Grid>
-                            <Border Width="600" Height="Auto" CornerRadius="5" Margin="5" Padding="0 5 0 5" Background="#333333">
-                                <Border.Effect>
-                                    <DropShadowEffect ShadowDepth="1"/>
-                                </Border.Effect>
-                            </Border>
-                            <Border Width="600" Height="Auto" CornerRadius="5" Margin="5" Padding="0 5 0 5" Background="#333333">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
+                                                <TextBox Grid.Row="0" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
+                                                         Text="{Binding OcrResultItemType.Text}" ToolTip="{Binding OcrResultItemType.Text}" >
+                                                </TextBox>
+                                                <TextBox Grid.Row="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15">
+                                                    <TextBox.Text>
+                                                        <MultiBinding StringFormat="{}{0}% - {1} - {2} - {3}">
+                                                            <Binding Path="OcrResultItemType.Similarity"/>
+                                                            <Binding Path="OcrResultItemType.Type"/>
+                                                            <Binding Path="OcrResultItemType.TypeId"/>
+                                                            <Binding Path="OcrResultItemType.Rarity"/>
+                                                        </MultiBinding>
+                                                    </TextBox.Text>
+                                                    <TextBox.ToolTip>
+                                                        <TextBlock>
+                                                            <TextBlock.Text>
+                                                                <MultiBinding StringFormat="{}{0}% - {1} - {2} - {3}">
+                                                                    <Binding Path="OcrResultItemType.Similarity"/>
+                                                                    <Binding Path="OcrResultItemType.Type"/>
+                                                                    <Binding Path="OcrResultItemType.TypeId"/>
+                                                                    <Binding Path="OcrResultItemType.Rarity"/>
+                                                                </MultiBinding>
+                                                            </TextBlock.Text>
+                                                        </TextBlock>
+                                                    </TextBox.ToolTip>
+                                                </TextBox>
+                                                <TextBox Grid.Row="2" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
+                                                         Text="{Binding OcrResultPower.Text}" ToolTip="{Binding OcrResultPower.Text}" >
+                                                </TextBox>
+                                                <TextBox Grid.Row="3" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
+                                                         Text="{Binding OcrResultPower.TextClean}" ToolTip="{Binding OcrResultPower.TextClean}" >
+                                                </TextBox>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+                                </ScrollViewer>
+                            </mah:FlipViewItem>
 
-                                    <Label Grid.Row="0" Grid.Column="0" Content="{loc:LocExtension rsCapId}"/>
-                                    <TextBox Grid.Row="0" Grid.Column="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
-                                             Text="{Binding OcrResultAspect.AffixId}" ToolTip="{Binding OcrResultAspect.AffixId}" >
-                                    </TextBox>
-                                    <Label Grid.Row="1" Grid.Column="0" Content="{loc:LocExtension rsCapText}"/>
-                                    <TextBox Grid.Row="1" Grid.Column="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
-                                             Text="{Binding Path=OcrResultAspect.AffixId, Converter={StaticResource AspectIdToDescriptionConverter}}" 
-                                             ToolTip="{Binding Path=OcrResultAspect.AffixId, Converter={StaticResource AspectIdToDescriptionConverter}}" >                                        
-                                    </TextBox>
-                                    <Label Grid.Row="2" Grid.Column="0" Content="{loc:LocExtension rsCapOCR}"/>
-                                    <TextBox Grid.Row="2" Grid.Column="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
-                                             Text="{Binding OcrResultAspect.Text}" ToolTip="{Binding OcrResultAspect.Text}" >
-                                    </TextBox>
-                                    <Label Grid.Row="3" Grid.Column="0" Content="{loc:LocExtension rsCapOCRClean}"/>
-                                    <TextBox Grid.Row="3" Grid.Column="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
-                                             Text="{Binding OcrResultAspect.TextClean}" ToolTip="{Binding OcrResultAspect.TextClean}" >
-                                    </TextBox>
-                                </Grid>
-                            </Border>
-                        </Grid>
-                    </ScrollViewer>
-                </mah:FlipViewItem>
+                            <mah:FlipViewItem Background="Transparent"
+                                              BannerText="{loc:LocExtension rsCapPerformance}"
+                                              BorderBrush="Black"
+                                              BorderThickness="0">
+                                <lvc:CartesianChart x:Name="PerformanceChart"
+                                    Margin="0 30 0 30"
+                                    SyncContext="{Binding PerformanceSync}"
+                                    SeriesSource="{Binding PerformanceSeries}"
+                                    LegendPosition="Right"
+                                    TooltipPosition="Top"
+                                    IsVisibleChanged="PerformanceChart_IsVisibleChanged">
+                                    <lvc:CartesianChart.SeriesTemplate>
+                                        <DataTemplate>
+                                            <lvc:XamlLineSeries
+                                                SeriesName="{Binding Name}"
+                                                Values="{Binding Values}"
+                                                Fill="{x:Null}"
+                                                GeometryFill="{x:Null}"
+                                                GeometryStroke="{x:Null}"
+                                                LineSmoothness="0"/>
+                                        </DataTemplate>
+                                    </lvc:CartesianChart.SeriesTemplate>
+                                    <lvc:CartesianChart.XAxes>
+                                        <lvc:AxesCollection>
+                                            <lvc:XamlDateTimeAxis
+                                                Interval="0:0:1"
+                                                DateFormatter="{Binding PerformanceLabelsFormatter}"
+                                                AnimationsSpeed="0"
+                                                MinLimit="{Binding PerformanceMinLimit}"
+                                                MaxLimit="{Binding PerformanceMaxLimit}"
+                                                CustomSeparators="{Binding PerformanceSeparators}"
+                                                SeparatorsPaint="{lvc:SolidColorPaint Color='3A3A3A'}"/>
+                                        </lvc:AxesCollection>
+                                    </lvc:CartesianChart.XAxes>
+                                    <lvc:CartesianChart.YAxes>
+                                        <lvc:AxesCollection>
+                                            <lvc:XamlAxis
+                                                Name="ms"
+                                                MinLimit="0"/>
+                                        </lvc:AxesCollection>
+                                    </lvc:CartesianChart.YAxes>
+                                    <lvc:CartesianChart.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Clear" Command="{Binding ResetPerformceResultsCommand}"/>
+                                        </ContextMenu>
+                                    </lvc:CartesianChart.ContextMenu>
+                                </lvc:CartesianChart>
+                            </mah:FlipViewItem>
 
-                <mah:FlipViewItem Background="Transparent"
-                                  BannerText="{loc:LocExtension rsCapItemTypePowerOcrResults}"
-                                  BorderBrush="Black"
-                                  BorderThickness="0">
-                    <ScrollViewer Margin="0 30 0 30">
-                        <Grid>
-                            <Border Width="600" Height="Auto" CornerRadius="5" Margin="5" Padding="0 5 0 5" Background="#333333">
-                                <Border.Effect>
-                                    <DropShadowEffect ShadowDepth="1"/>
-                                </Border.Effect>
-                            </Border>
-                            <Border Width="600" Height="Auto" CornerRadius="5" Margin="5" Padding="0 5 0 5" Background="#333333">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
+                        </mah:FlipView.Items>
+                    </mah:FlipView>
 
-                                    <TextBox Grid.Row="0" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
-                                             Text="{Binding OcrResultItemType.Text}" ToolTip="{Binding OcrResultItemType.Text}" >
-                                    </TextBox>
-                                    <TextBox Grid.Row="1" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15">
-                                        <TextBox.Text>
-                                            <MultiBinding StringFormat="{}{0}% - {1} - {2} - {3}">
-                                                <Binding Path="OcrResultItemType.Similarity"/>
-                                                <Binding Path="OcrResultItemType.Type"/>
-                                                <Binding Path="OcrResultItemType.TypeId"/>
-                                                <Binding Path="OcrResultItemType.Rarity"/>
-                                            </MultiBinding>
-                                        </TextBox.Text>
-                                        <TextBox.ToolTip>
-                                            <TextBlock>
-                                                <TextBlock.Text>
-                                                    <MultiBinding StringFormat="{}{0}% - {1} - {2} - {3}">
-                                                        <Binding Path="OcrResultItemType.Similarity"/>
-                                                        <Binding Path="OcrResultItemType.Type"/>
-                                                        <Binding Path="OcrResultItemType.TypeId"/>
-                                                        <Binding Path="OcrResultItemType.Rarity"/>
-                                                    </MultiBinding>
-                                                </TextBlock.Text>
-                                            </TextBlock>
-                                        </TextBox.ToolTip>
-                                    </TextBox>
-                                    <TextBox Grid.Row="2" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
-                                             Text="{Binding OcrResultPower.Text}" ToolTip="{Binding OcrResultPower.Text}" >
-                                    </TextBox>
-                                    <TextBox Grid.Row="3" Margin="10 0 10 0" TextWrapping="NoWrap" IsReadOnly="True" Foreground="LightGray" FontSize="15"
-                                             Text="{Binding OcrResultPower.TextClean}" ToolTip="{Binding OcrResultPower.TextClean}" >
-                                    </TextBox>
-                                </Grid>
-                            </Border>
-                        </Grid>
-                    </ScrollViewer>
-                </mah:FlipViewItem>
-
-                <mah:FlipViewItem Background="Transparent"
-                                  BannerText="{loc:LocExtension rsCapPerformance}"
-                                  BorderBrush="Black"
-                                  BorderThickness="0">
-                    <lvc:CartesianChart x:Name="PerformanceChart"
-                        Margin="0 30 0 30"
-                        SyncContext="{Binding PerformanceSync}"
-                        SeriesSource="{Binding PerformanceSeries}"
-                        LegendPosition="Right"
-                        TooltipPosition="Top"
-                        IsVisibleChanged="PerformanceChart_IsVisibleChanged">
-                        <lvc:CartesianChart.SeriesTemplate>
-                            <DataTemplate>
-                                <lvc:XamlLineSeries
-                                    SeriesName="{Binding Name}"
-                                    Values="{Binding Values}"
-                                    Fill="{x:Null}"
-                                    GeometryFill="{x:Null}"
-                                    GeometryStroke="{x:Null}"
-                                    LineSmoothness="0"/>
-                            </DataTemplate>
-                        </lvc:CartesianChart.SeriesTemplate>
-                        <lvc:CartesianChart.XAxes>
-                            <lvc:AxesCollection>
-                                <lvc:XamlDateTimeAxis
-                                    Interval="0:0:1"
-                                    DateFormatter="{Binding PerformanceLabelsFormatter}"
-                                    AnimationsSpeed="0"
-                                    MinLimit="{Binding PerformanceMinLimit}"
-                                    MaxLimit="{Binding PerformanceMaxLimit}"
-                                    CustomSeparators="{Binding PerformanceSeparators}"
-                                    SeparatorsPaint="{lvc:SolidColorPaint Color='3A3A3A'}"/>
-                            </lvc:AxesCollection>
-                        </lvc:CartesianChart.XAxes>
-                        <lvc:CartesianChart.YAxes>
-                            <lvc:AxesCollection>
-                                <lvc:XamlAxis
-                                    Name="ms"
-                                    MinLimit="0"/>
-                            </lvc:AxesCollection>
-                        </lvc:CartesianChart.YAxes>
-                        <lvc:CartesianChart.ContextMenu>
-                            <ContextMenu>
-                                <MenuItem Header="Clear" Command="{Binding ResetPerformceResultsCommand}"/>
-                            </ContextMenu>
-                        </lvc:CartesianChart.ContextMenu>
-                    </lvc:CartesianChart>
-                </mah:FlipViewItem>
-
-            </mah:FlipView.Items>
-        </mah:FlipView>
-
-    </Grid>
+                </Grid>
+        </TabItem>
+        <TabItem Header="{loc:LocExtension rsCapOptimizer}" mah:HeaderedControlHelper.HeaderFontSize="16">
+            <local:OptimizerView />
+        </TabItem>
+    </TabControl>
 </UserControl>

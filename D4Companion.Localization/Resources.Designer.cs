@@ -340,6 +340,15 @@ namespace D4Companion.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Config.
+        /// </summary>
+        internal static string rsCapConfigTab {
+            get {
+                return ResourceManager.GetString("rsCapConfigTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Confirm deletion.
         /// </summary>
         internal static string rsCapConfirmDelete {
@@ -1083,6 +1092,114 @@ namespace D4Companion.Localization {
         internal static string rsCapOnAnyItem {
             get {
                 return ResourceManager.GetString("rsCapOnAnyItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Optimizer.
+        /// </summary>
+        internal static string rsCapOptimizer {
+            get {
+                return ResourceManager.GetString("rsCapOptimizer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Click adds:.
+        /// </summary>
+        internal static string rsCapOptimizerAddIcon {
+            get {
+                return ResourceManager.GetString("rsCapOptimizerAddIcon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply.
+        /// </summary>
+        internal static string rsCapOptimizerApply {
+            get {
+                return ResourceManager.GetString("rsCapOptimizerApply", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        internal static string rsCapOptimizerCancel {
+            get {
+                return ResourceManager.GetString("rsCapOptimizerCancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chart:.
+        /// </summary>
+        internal static string rsCapOptimizerChart {
+            get {
+                return ResourceManager.GetString("rsCapOptimizerChart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Linear maximum:.
+        /// </summary>
+        internal static string rsCapOptimizerChartMaximum {
+            get {
+                return ResourceManager.GetString("rsCapOptimizerChartMaximum", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Detect.
+        /// </summary>
+        internal static string rsCapOptimizerDetect {
+            get {
+                return ResourceManager.GetString("rsCapOptimizerDetect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Brightness threshold:.
+        /// </summary>
+        internal static string rsCapOptimizerDetectThreshold {
+            get {
+                return ResourceManager.GetString("rsCapOptimizerDetectThreshold", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Brightness threshold range:.
+        /// </summary>
+        internal static string rsCapOptimizerRange {
+            get {
+                return ResourceManager.GetString("rsCapOptimizerRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Run.
+        /// </summary>
+        internal static string rsCapOptimizerRun {
+            get {
+                return ResourceManager.GetString("rsCapOptimizerRun", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Step:.
+        /// </summary>
+        internal static string rsCapOptimizerStep {
+            get {
+                return ResourceManager.GetString("rsCapOptimizerStep", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verified.
+        /// </summary>
+        internal static string rsCapOptimizerVerified {
+            get {
+                return ResourceManager.GetString("rsCapOptimizerVerified", resourceCulture);
             }
         }
         
@@ -2397,6 +2514,51 @@ namespace D4Companion.Localization {
         internal static string rsTooltipOnAnyItem {
             get {
                 return ResourceManager.GetString("rsTooltipOnAnyItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Replace the boxes with the icons detected at this threshold..
+        /// </summary>
+        internal static string rsTooltipOptimizerDetect {
+            get {
+                return ResourceManager.GetString("rsTooltipOptimizerDetect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the screenshot folder..
+        /// </summary>
+        internal static string rsTooltipOptimizerFolder {
+            get {
+                return ResourceManager.GetString("rsTooltipOptimizerFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reload the screenshot folder..
+        /// </summary>
+        internal static string rsTooltipOptimizerReload {
+            get {
+                return ResourceManager.GetString("rsTooltipOptimizerReload", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The resolution of this screenshot does not match the selected preset..
+        /// </summary>
+        internal static string rsTooltipOptimizerResolution {
+            get {
+                return ResourceManager.GetString("rsTooltipOptimizerResolution", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check when all boxes are correct. Only verified screenshots are used. Click a box to remove it..
+        /// </summary>
+        internal static string rsTooltipOptimizerVerified {
+            get {
+                return ResourceManager.GetString("rsTooltipOptimizerVerified", resourceCulture);
             }
         }
         

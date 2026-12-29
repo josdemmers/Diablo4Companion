@@ -17,7 +17,7 @@ namespace D4Companion.Views
             InitializeComponent();
 
             ScoreChart.Tooltip = new PointerTooltip();
-            Loaded += (s, e) => (DataContext as PresetTestViewModel)?.Initialize();
+            Loaded += (s, e) => (DataContext as PresetTestViewModel)?.OnViewLoaded();
         }
     }
 }

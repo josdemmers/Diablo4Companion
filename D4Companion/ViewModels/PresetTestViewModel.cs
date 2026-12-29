@@ -37,6 +37,8 @@ namespace D4Companion.ViewModels
         private int _imageWidth;
         private int _imageHeight;
         private int _loadVersion;
+        // Minimum scores used for the current results.
+        private (double, double, double, double, double) _analyzedThresholds;
 
         // Start of Constructors region
 
@@ -121,14 +123,27 @@ namespace D4Companion.ViewModels
         #region Methods
 
         /// <summary>
-        /// Loads the screenshots the first time the view is shown.
+        /// Loads the screenshots the first time the view is shown. After that it only analyzes the
+        /// selected screenshot again when a minimum score has been changed in the meantime.
         /// </summary>
-        public void Initialize()
+        public void OnViewLoaded()
         {
-            if (_isInitialized) return;
+            if (!_isInitialized)
+            {
+                _isInitialized = true;
+                LoadScreenshots();
+            }
+            else if (_analyzedThresholds != GetThresholds())
+            {
+                _ = LoadSelectedScreenshotAsync();
+            }
+        }
 
-            _isInitialized = true;
-            LoadScreenshots();
+        private (double, double, double, double, double) GetThresholds()
+        {
+            var settings = _settingsManager.Settings;
+            return (settings.ThresholdScoreTooltip, settings.ThresholdScoreAffixLocation, settings.ThresholdScoreAspectLocation,
+                settings.ThresholdScoreSocketLocation, settings.ThresholdScoreSplitterLocation);
         }
 
         private void LoadScreenshots()
@@ -167,6 +182,7 @@ namespace D4Companion.ViewModels
         {
             var screenshot = SelectedScreenshot;
             int version = ++_loadVersion;
+            _analyzedThresholds = GetThresholds();
 
             Image = null;
             Icons.Clear();

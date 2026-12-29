@@ -211,43 +211,43 @@
                             </mah:MetroHeader>
 
                             <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdTooltip}">
-                                <mah:NumericUpDown Minimum="0.01"
-                                                   Maximum="0.09"
+                                <mah:NumericUpDown Minimum="0.70"
+                                                   Maximum="0.99"
                                                    Interval="0.01"
                                                    StringFormat="N2"
-                                                   Value="{Binding Path=ThresholdSimilarityTooltip, UpdateSourceTrigger=PropertyChanged}"/>
+                                                   Value="{Binding Path=ThresholdScoreTooltip, UpdateSourceTrigger=PropertyChanged}"/>
                             </mah:MetroHeader>
 
                             <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdAffixlocation}">
-                                <mah:NumericUpDown Minimum="0.01"
-                                                   Maximum="0.09"
+                                <mah:NumericUpDown Minimum="0.70"
+                                                   Maximum="0.99"
                                                    Interval="0.01"
                                                    StringFormat="N2"
-                                                   Value="{Binding Path=ThresholdSimilarityAffixLocation, UpdateSourceTrigger=PropertyChanged}"/>
+                                                   Value="{Binding Path=ThresholdScoreAffixLocation, UpdateSourceTrigger=PropertyChanged}"/>
                             </mah:MetroHeader>
 
                             <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdAspectlocation}">
-                                <mah:NumericUpDown Minimum="0.01"
-                                                   Maximum="0.09"
+                                <mah:NumericUpDown Minimum="0.70"
+                                                   Maximum="0.99"
                                                    Interval="0.01"
                                                    StringFormat="N2"
-                                                   Value="{Binding Path=ThresholdSimilarityAspectLocation, UpdateSourceTrigger=PropertyChanged}"/>
+                                                   Value="{Binding Path=ThresholdScoreAspectLocation, UpdateSourceTrigger=PropertyChanged}"/>
                             </mah:MetroHeader>
 
                             <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdSocketLocation}">
-                                <mah:NumericUpDown Minimum="0.01"
-                                                   Maximum="0.09"
+                                <mah:NumericUpDown Minimum="0.50"
+                                                   Maximum="0.99"
                                                    Interval="0.01"
                                                    StringFormat="N2"
-                                                   Value="{Binding Path=ThresholdSimilaritySocketLocation, UpdateSourceTrigger=PropertyChanged}"/>
+                                                   Value="{Binding Path=ThresholdScoreSocketLocation, UpdateSourceTrigger=PropertyChanged}"/>
                             </mah:MetroHeader>
 
                             <mah:MetroHeader Margin="0 0 0 5" Header="{loc:LocExtension rsCapSimilarityThresholdSplitterLocation}">
-                                <mah:NumericUpDown Minimum="0.01"
-                                                   Maximum="0.09"
+                                <mah:NumericUpDown Minimum="0.70"
+                                                   Maximum="0.99"
                                                    Interval="0.01"
                                                    StringFormat="N2"
-                                                   Value="{Binding Path=ThresholdSimilaritySplitterLocation, UpdateSourceTrigger=PropertyChanged}"/>
+                                                   Value="{Binding Path=ThresholdScoreSplitterLocation, UpdateSourceTrigger=PropertyChanged}"/>
                             </mah:MetroHeader>
                         </StackPanel>
                     </ScrollViewer>
@@ -540,8 +540,8 @@
 
                 </Grid>
         </TabItem>
-        <TabItem Header="{loc:LocExtension rsCapOptimizer}" mah:HeaderedControlHelper.HeaderFontSize="16">
-            <local:OptimizerView />
+        <TabItem Header="{loc:LocExtension rsCapPresetTest}" mah:HeaderedControlHelper.HeaderFontSize="16">
+            <local:PresetTestView />
         </TabItem>
     </TabControl>
 </UserControl>

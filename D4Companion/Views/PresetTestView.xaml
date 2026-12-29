@@ -1,0 +1,127 @@
+<UserControl x:Class="D4Companion.Views.PresetTestView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:D4Companion.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:loc="clr-namespace:D4Companion.Localization;assembly=D4Companion.Localization"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="900">
+    <Grid Margin="5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="200" />
+        </Grid.RowDefinitions>
+
+        <!-- Preset and screenshot folder -->
+        <StackPanel Grid.Row="0" Margin="0 0 0 5">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock VerticalAlignment="Center" FontWeight="Bold" Text="{Binding SystemPreset}" />
+                <Button Margin="10 0 0 0" Height="25" Width="25"
+                        Style="{StaticResource MahApps.Styles.Button.Circle}"
+                        Command="{Binding SelectFolderCommand}"
+                        ToolTip="{loc:LocExtension rsTooltipPresetTestFolder}">
+                    <iconPacks:PackIconMaterial Height="15" Width="15" Kind="FolderOpenOutline" />
+                </Button>
+                <Button Margin="4 0 0 0" Height="25" Width="25"
+                        Style="{StaticResource MahApps.Styles.Button.Circle}"
+                        Command="{Binding ReloadCommand}"
+                        ToolTip="{loc:LocExtension rsTooltipPresetTestReload}">
+                    <iconPacks:PackIconMaterial Height="15" Width="15" Kind="Refresh" />
+                </Button>
+                <TextBlock Margin="10 0 0 0" VerticalAlignment="Center" MaxWidth="500"
+                           TextTrimming="CharacterEllipsis" Text="{Binding Folder}" ToolTip="{Binding Folder}" />
+            </StackPanel>
+            <TextBlock Margin="0 3 0 0" Text="{Binding Status}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Screenshots and the detected icons -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <ListBox Grid.Column="0" ItemsSource="{Binding Screenshots}" SelectedItem="{Binding SelectedScreenshot}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" ToolTip="{Binding FileName}">
+                            <iconPacks:PackIconMaterial Width="14" Height="14" Margin="0 0 6 0" VerticalAlignment="Center"
+                                                        Kind="AlertCircle" Foreground="Orange"
+                                                        Visibility="{Binding IsResolutionMismatch, Converter={x:Static converters:BooleanToVisibilityConverter.Instance}}">
+                                <iconPacks:PackIconMaterial.ToolTip>
+                                    <StackPanel>
+                                        <TextBlock Text="{loc:LocExtension rsTooltipPresetTestResolution}" />
+                                        <TextBlock Text="{Binding Resolution}" />
+                                    </StackPanel>
+                                </iconPacks:PackIconMaterial.ToolTip>
+                            </iconPacks:PackIconMaterial>
+                            <TextBlock Text="{Binding Name}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Grid Grid.Column="1" Margin="5 0 0 0">
+                <!-- Shown at the size of the image, so the icons are easy to see. -->
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                    <Grid Width="{Binding ImageWidth}" Height="{Binding ImageHeight}">
+                        <Image Source="{Binding Image}" Stretch="Fill" />
+                        <ItemsControl ItemsSource="{Binding Icons}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                                    <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="{Binding Width}" Height="{Binding Height}" BorderThickness="3"
+                                            Background="Transparent" ToolTip="{Binding Description}">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="BorderBrush" Value="#EF4444" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Type}" Value="Aspect">
+                                                        <Setter Property="BorderBrush" Value="#38BDF8" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Type}" Value="Splitter">
+                                                        <Setter Property="BorderBrush" Value="#FBBF24" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Type}" Value="Socket">
+                                                        <Setter Property="BorderBrush" Value="#A78BFA" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <GridSplitter Grid.Row="2" Height="5" HorizontalAlignment="Stretch" />
+
+        <!-- Best score per template on the selected screenshot -->
+        <lvc:CartesianChart x:Name="ScoreChart"
+                            Grid.Row="3"
+                            Series="{Binding Series}"
+                            XAxes="{Binding XAxes}"
+                            YAxes="{Binding YAxes}"
+                            LegendPosition="Top"
+                            TooltipPosition="Top" />
+    </Grid>
+</UserControl>

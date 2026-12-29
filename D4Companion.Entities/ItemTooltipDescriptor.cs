@@ -9,7 +9,7 @@ namespace D4Companion.Entities
 {
     public class ItemTooltipDescriptor
     {
-        public double Similarity { get; set; } = 1;
+        public double Score { get; set; }
         public int ItemPower { get; set; }
         public string ItemRarity { get; set; } = string.Empty;
         public string ItemType { get; set; } = string.Empty;

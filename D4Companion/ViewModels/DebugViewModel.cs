@@ -399,61 +399,61 @@ namespace D4Companion.ViewModels
             }
         }
 
-        public double ThresholdSimilarityTooltip
+        public double ThresholdScoreTooltip
         {
-            get => _settingsManager.Settings.ThresholdSimilarityTooltip;
+            get => _settingsManager.Settings.ThresholdScoreTooltip;
             set
             {
-                _settingsManager.Settings.ThresholdSimilarityTooltip = value;
-                OnPropertyChanged(nameof(ThresholdSimilarityTooltip));
+                _settingsManager.Settings.ThresholdScoreTooltip = value;
+                OnPropertyChanged(nameof(ThresholdScoreTooltip));
 
                 _settingsManager.SaveSettings();
             }
         }
 
-        public double ThresholdSimilarityAffixLocation
+        public double ThresholdScoreAffixLocation
         {
-            get => _settingsManager.Settings.ThresholdSimilarityAffixLocation;
+            get => _settingsManager.Settings.ThresholdScoreAffixLocation;
             set
             {
-                _settingsManager.Settings.ThresholdSimilarityAffixLocation = value;
-                OnPropertyChanged(nameof(ThresholdSimilarityAffixLocation));
+                _settingsManager.Settings.ThresholdScoreAffixLocation = value;
+                OnPropertyChanged(nameof(ThresholdScoreAffixLocation));
 
                 _settingsManager.SaveSettings();
             }
         }
 
-        public double ThresholdSimilarityAspectLocation
+        public double ThresholdScoreAspectLocation
         {
-            get => _settingsManager.Settings.ThresholdSimilarityAspectLocation;
+            get => _settingsManager.Settings.ThresholdScoreAspectLocation;
             set
             {
-                _settingsManager.Settings.ThresholdSimilarityAspectLocation = value;
-                OnPropertyChanged(nameof(ThresholdSimilarityAspectLocation));
+                _settingsManager.Settings.ThresholdScoreAspectLocation = value;
+                OnPropertyChanged(nameof(ThresholdScoreAspectLocation));
 
                 _settingsManager.SaveSettings();
             }
         }
 
-        public double ThresholdSimilaritySocketLocation
+        public double ThresholdScoreSocketLocation
         {
-            get => _settingsManager.Settings.ThresholdSimilaritySocketLocation;
+            get => _settingsManager.Settings.ThresholdScoreSocketLocation;
             set
             {
-                _settingsManager.Settings.ThresholdSimilaritySocketLocation = value;
-                OnPropertyChanged(nameof(ThresholdSimilaritySocketLocation));
+                _settingsManager.Settings.ThresholdScoreSocketLocation = value;
+                OnPropertyChanged(nameof(ThresholdScoreSocketLocation));
 
                 _settingsManager.SaveSettings();
             }
         }
 
-        public double ThresholdSimilaritySplitterLocation
+        public double ThresholdScoreSplitterLocation
         {
-            get => _settingsManager.Settings.ThresholdSimilaritySplitterLocation;
+            get => _settingsManager.Settings.ThresholdScoreSplitterLocation;
             set
             {
-                _settingsManager.Settings.ThresholdSimilaritySplitterLocation = value;
-                OnPropertyChanged(nameof(ThresholdSimilaritySplitterLocation));
+                _settingsManager.Settings.ThresholdScoreSplitterLocation = value;
+                OnPropertyChanged(nameof(ThresholdScoreSplitterLocation));
 
                 _settingsManager.SaveSettings();
             }

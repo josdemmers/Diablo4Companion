@@ -4,7 +4,7 @@ namespace D4Companion.Entities
 {
     public class ItemSocketLocationDescriptor
     {
-        public double Similarity { get; set; } = 1;
+        public double Score { get; set; }
         public Rectangle Location { get; set; } = Rectangle.Empty;
     }
 }

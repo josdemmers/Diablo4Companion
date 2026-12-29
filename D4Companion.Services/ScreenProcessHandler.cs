@@ -29,6 +29,7 @@ namespace D4Companion.Services
         private int _mouseCoordsX;
         private int _mouseCoordsY;
         private Mat? _currentScreenTooltip;
+        private Mat? _currentScreenTooltipGray;
         private Mat? _currentScreenTooltipFilter;
         // Where the last full search found the tooltip, in screen coordinates.
         private (string Template, Point Position, Point Mouse)? _previousTooltipMatch;
@@ -212,7 +213,7 @@ namespace D4Companion.Services
             }
 
             // Local function for loading template matching images
-            void LoadTemplateMatchingImageDirectory(string folder, Dictionary<string, Mat> imageDictionary, Func<string, bool>? fileNameFilter, Func<string, bool>? languageFilter, bool applyBinaryThreshold)
+            void LoadTemplateMatchingImageDirectory(string folder, Dictionary<string, Mat> imageDictionary, Func<string, bool>? fileNameFilter, Func<string, bool>? languageFilter)
             {
                 directory = string.IsNullOrWhiteSpace(folder) ? $"Images\\{systemPreset}\\" : $"Images\\{systemPreset}\\{folder}\\";
                 if (Directory.Exists(directory))
@@ -254,23 +255,18 @@ namespace D4Companion.Services
                     foreach (string fileName in fileEntries)
                     {
                         var image = EmguHelper.LoadGray(fileName);
-                        if (applyBinaryThreshold) 
-                        {
-                            image = EmguHelper.ThresholdInv(image, _settingsManager.Settings.ThresholdMin, _settingsManager.Settings.ThresholdMax);
-                        }
-
                         imageDictionary.TryAdd(Path.GetFileName(fileName).ToLower(), image);
                     }
                 }
             }
 
             string currentLanguage = _settingsManager.Settings.SelectedAffixLanguage;
-            LoadTemplateMatchingImageDirectory("Tooltips", _imageListItemTooltips, fileName => fileName.Contains("tooltip_gc_"), language => language.Contains($"_{currentLanguage}", StringComparison.OrdinalIgnoreCase), false);
-            LoadTemplateMatchingImageDirectory("Tooltips", _imageListItemTooltips, fileName => fileName.Contains("tooltip_kb_"), language => language.Contains($"_{currentLanguage}", StringComparison.OrdinalIgnoreCase), false);
-            LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemAffixLocations, fileName => fileName.Contains("dot-affixes_"), null, true);
-            LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemAspectLocations, fileName => fileName.Contains("dot-aspects_"), null, true);
-            LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemSocketLocations, fileName => fileName.Contains("dot-socket_"), null, true);
-            LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemSplitterLocations, fileName => fileName.Contains("dot-splitter"), null, true);
+            LoadTemplateMatchingImageDirectory("Tooltips", _imageListItemTooltips, fileName => fileName.Contains("tooltip_gc_"), language => language.Contains($"_{currentLanguage}", StringComparison.OrdinalIgnoreCase));
+            LoadTemplateMatchingImageDirectory("Tooltips", _imageListItemTooltips, fileName => fileName.Contains("tooltip_kb_"), language => language.Contains($"_{currentLanguage}", StringComparison.OrdinalIgnoreCase));
+            LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemAffixLocations, fileName => fileName.Contains("dot-affixes_"), null);
+            LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemAspectLocations, fileName => fileName.Contains("dot-aspects_"), null);
+            LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemSocketLocations, fileName => fileName.Contains("dot-socket_"), null);
+            LoadTemplateMatchingImageDirectory(string.Empty, _imageListItemSplitterLocations, fileName => fileName.Contains("dot-splitter"), null);
 
             // Verify image list
             VerifyImageList();
@@ -550,34 +546,6 @@ namespace D4Companion.Services
             return text;
         }
 
-        private static (double Similarity, Point Location) FindMatchTemplate(Mat image, Mat template)
-        {
-            var minVal = 0.0;
-            var maxVal = 0.0;
-            var minLoc = new Point();
-            var maxLoc = new Point();
-            var result = new Mat();
-
-            CvInvoke.MatchTemplate(image, template, result, TemplateMatchingType.SqdiffNormed);
-            CvInvoke.MinMaxLoc(result, ref minVal, ref maxVal, ref minLoc, ref maxLoc);
-
-            return (minVal, minLoc);
-        }
-
-        private static (double Similarity, Point Location) FindMatchTemplateMasked(Mat image, Mat template, Mat templateMasked)
-        {
-            var minVal = 0.0;
-            var maxVal = 0.0;
-            var minLoc = new Point();
-            var maxLoc = new Point();
-            var result = new Mat();
-
-            CvInvoke.MatchTemplate(image, template, result, TemplateMatchingType.SqdiffNormed, templateMasked);
-            CvInvoke.MinMaxLoc(result, ref minVal, ref maxVal, ref minLoc, ref maxLoc);
-
-            return (minVal, minLoc);
-        }
-
         /// <summary>
         /// Searches the current screen for an item tooltip.
         /// </summary>
@@ -626,8 +594,8 @@ namespace D4Companion.Services
                     itemTooltipBag.Add((template, FindTooltip(currentScreenFilter, template)));
                 });
 
-                // Best result by similarity
-                var best = itemTooltipBag.Where(t => !t.Tooltip.Location.IsEmpty).OrderBy(t => t.Tooltip.Similarity).FirstOrDefault();
+                // Best result by score
+                var best = itemTooltipBag.Where(t => !t.Tooltip.Location.IsEmpty).OrderByDescending(t => t.Tooltip.Score).FirstOrDefault();
                 itemTooltip = best.Tooltip;
                 _previousTooltipMatch = itemTooltip == null ? null :
                     (best.Template, new Point(itemTooltip.Location.X + offsetX, itemTooltip.Location.Height + offsetY), new Point(_mouseCoordsX, _mouseCoordsY));
@@ -667,7 +635,8 @@ namespace D4Companion.Services
                 location.Y = 0;
 
                 _currentScreenTooltip = EmguHelper.Crop(currentScreenSource, location);
-                _currentScreenTooltipFilter = EmguHelper.ThresholdInv(EmguHelper.ToGray(_currentScreenTooltip), _settingsManager.Settings.ThresholdMin, _settingsManager.Settings.ThresholdMax);
+                _currentScreenTooltipGray = EmguHelper.ToGray(_currentScreenTooltip);
+                _currentScreenTooltipFilter = EmguHelper.ThresholdInv(_currentScreenTooltipGray, _settingsManager.Settings.ThresholdMin, _settingsManager.Settings.ThresholdMax);
             }
 
             watch.Stop();
@@ -720,13 +689,13 @@ namespace D4Companion.Services
 
                 if (currentScreen.Width < currentItemTooltipImage.Width || currentScreen.Height < currentItemTooltipImage.Height) return tooltip;
 
-                var (similarity, location) = FindMatchTemplate(currentScreen, currentItemTooltipImage);
+                if (IconDetector.FindBest(currentScreen, currentItemTooltipImage) is not var (score, location)) return tooltip;
 
-                //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}: ({currentItemTooltip}) Similarity: {String.Format("{0:0.0000000000}", minVal)} @ {minLoc.X},{minLoc.Y}");
+                //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}: ({currentItemTooltip}) Score: {score:0.0000000000} @ {location.X},{location.Y}");
 
-                if (similarity < _settingsManager.Settings.ThresholdSimilarityTooltip)
+                if (score > _settingsManager.Settings.ThresholdScoreTooltip)
                 {
-                    tooltip.Similarity = similarity;
+                    tooltip.Score = score;
                     tooltip.Location = new Rectangle(new Point(location.X, 0), new Size(_settingsManager.Settings.TooltipWidth, location.Y));
                 }
             }
@@ -826,22 +795,17 @@ namespace D4Companion.Services
 
             bool IsDebugInfoEnabled = _settingsManager.Settings.IsDebugInfoEnabled;
 
-            var currentScreenTooltipFilter = EmguHelper.Crop(_currentScreenTooltipFilter!, new Rectangle(0, 0, _currentScreenTooltip!.Width / 7, _currentScreenTooltip.Height));
-            Mat? currentScreenTooltip = IsDebugInfoEnabled ? EmguHelper.GrayToBgr(currentScreenTooltipFilter) : null;
+            using var searchArea = EmguHelper.Crop(_currentScreenTooltipGray!, new Rectangle(0, 0, _currentScreenTooltip!.Width / 7, _currentScreenTooltip.Height));
+            Mat? currentScreenTooltip = IsDebugInfoEnabled ? EmguHelper.GrayToBgr(searchArea) : null;
 
-            ConcurrentBag<ItemAffixLocationDescriptor> itemAffixLocationBag = new ConcurrentBag<ItemAffixLocationDescriptor>();
-            Parallel.ForEach(_imageListItemAffixLocations.Keys, itemAffixLocation =>
-            {
-                var itemAffixLocations = FindItemAffixLocation(currentScreenTooltipFilter, itemAffixLocation);
-                itemAffixLocations.ForEach(itemAffixLocationBag.Add);
-            });
-
-            // Sort results by Y-Pos
-            var itemAffixLocations = itemAffixLocationBag.ToList();
-            itemAffixLocations.Sort((x, y) =>
-            {
-                return x.Location.Top < y.Location.Top ? -1 : x.Location.Top > y.Location.Top ? 1 : 0;
-            });
+            var itemAffixLocations = IconDetector.Find(searchArea, _imageListItemAffixLocations, _settingsManager.Settings.ThresholdScoreAffixLocation)
+                .Select(match => new ItemAffixLocationDescriptor
+                {
+                    Score = match.Score,
+                    Location = match.Location,
+                    Name = match.Name
+                })
+                .ToList();
 
             foreach (var itemAffixLocation in itemAffixLocations)
             {
@@ -869,66 +833,6 @@ namespace D4Companion.Services
             return _currentTooltip.ItemAffixLocations.Any();
         }
 
-        private List<ItemAffixLocationDescriptor> FindItemAffixLocation(Mat currentTooltipSource, string currentItemAffixLocation)
-        {
-            //_logger.LogDebug(string.Empty);
-            //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
-
-            List<ItemAffixLocationDescriptor> itemAffixLocations = new List<ItemAffixLocationDescriptor>();
-            Mat currentTooltip;
-            Mat currentItemAffixLocationImage;
-            int counter = 0;
-            double similarity = 0.0;
-            Point location = Point.Empty;
-
-            try
-            {
-                lock (_lockCloneImage)
-                {
-                    currentTooltip = currentTooltipSource.Clone();
-                    currentItemAffixLocationImage = _imageListItemAffixLocations[currentItemAffixLocation].Clone();
-                }
-
-                do
-                {
-                    counter++;
-
-                    (similarity, location) = FindMatchTemplate(currentTooltip, currentItemAffixLocationImage);
-
-                    //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}: ({currentItemAffixLocation}) Similarity: {String.Format("{0:0.0000000000}", similarity)}");
-
-                    if (similarity < _settingsManager.Settings.ThresholdSimilarityAffixLocation)
-                    {
-                        itemAffixLocations.Add(new ItemAffixLocationDescriptor
-                        {
-                            Similarity = similarity,
-                            Location = new Rectangle(location, currentItemAffixLocationImage.Size),
-                            Name = currentItemAffixLocation
-                        });
-                    }
-
-                    // Mark location so that it's only detected once.
-                    var rectangle = new Rectangle(location, currentItemAffixLocationImage.Size);
-                    CvInvoke.Rectangle(currentTooltip, rectangle, new MCvScalar(255, 255, 255), -1);
-
-                } while (similarity < _settingsManager.Settings.ThresholdSimilarityAffixLocation && counter < 20);
-
-                if (counter >= 20)
-                {
-                    WeakReferenceMessenger.Default.Send(new ErrorOccurredMessage(new ErrorOccurredMessageParams
-                    {
-                        Message = $"Too many affix locations found in tooltip. Aborted! Check images in debug view."
-                    }));
-                }
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception, MethodBase.GetCurrentMethod()?.Name);
-            }
-
-            return itemAffixLocations;
-        }
-
         private void RemoveInvalidAffixLocations()
         {
             if (_currentTooltip.ItemAspectLocation.IsEmpty) return;
@@ -937,23 +841,14 @@ namespace D4Companion.Services
 
             if (_currentTooltip.ItemSocketLocations.Count == 0) return;
 
-            // An offset for the socket location is used because the ROI to look for sockets does not start at the top of the tooltip but after the aspect location.
-            int offsetY = _currentTooltip.ItemAspectLocation.IsEmpty ? 0 : _currentTooltip.ItemAspectLocation.Y;
-            _currentTooltip.ItemAffixLocations.RemoveAll(loc => loc.Location.Y >= _currentTooltip.ItemSocketLocations[0].Y + offsetY);
+            _currentTooltip.ItemAffixLocations.RemoveAll(loc => loc.Location.Y >= _currentTooltip.ItemSocketLocations[0].Y);
         }
 
         private void RemoveInvalidSocketLocations()
         {
-            // An offset for the socket location is used because the ROI to look for sockets does not start at the top of the tooltip but after the aspect location.
-            // When no aspect is found last affix location is used.
-            int offsetY = _currentTooltip.ItemAspectLocation.IsEmpty ? 0 : _currentTooltip.ItemAspectLocation.Y;            
-
             if (_currentTooltip.ItemAffixLocations.Count == 0) return;
 
-            int itemAffixLocationY = _currentTooltip.ItemAffixLocations[^1].Location.Y;
-            offsetY = offsetY == 0 ? itemAffixLocationY : 0;
-
-            _currentTooltip.ItemSocketLocations.RemoveAll(loc => loc.Y + offsetY <= _currentTooltip.ItemAffixLocations[0].Location.Y);
+            _currentTooltip.ItemSocketLocations.RemoveAll(loc => loc.Y <= _currentTooltip.ItemAffixLocations[0].Location.Y);
         }
 
         private void FindItemAffixAreas()
@@ -980,19 +875,10 @@ namespace D4Companion.Services
             // Socket location
             if (_currentTooltip.ItemSocketLocations.Count > 0)
             {
-                // An offset for the socket location is used because the ROI to look for sockets does not start at the top of the tooltip but after the aspect location.
-                // When no aspect is found last affix location is used.
-                int offsetY = _currentTooltip.ItemAspectLocation.IsEmpty ? 0 : _currentTooltip.ItemAspectLocation.Y;
-                int itemAffixLocationY = _currentTooltip.ItemAffixLocations[^1].Location.Y;
-                offsetY = offsetY == 0 ? itemAffixLocationY : 0;
                 int socketOffsetY = 2; // A small offset is used to make sure the socket area does not overlap with the affix area when they are close to each other.
-                offsetY += socketOffsetY;
+                var socket = _currentTooltip.ItemSocketLocations[0];
 
-                areaSplitPoints.Add(new Rectangle(
-                    _currentTooltip.ItemSocketLocations[0].X,
-                    _currentTooltip.ItemSocketLocations[0].Y + offsetY + socketOffsetY,
-                    _currentTooltip.ItemSocketLocations[0].Width,
-                    _currentTooltip.ItemSocketLocations[0].Height - socketOffsetY));
+                areaSplitPoints.Add(new Rectangle(socket.X, socket.Y + 2 * socketOffsetY, socket.Width, socket.Height - socketOffsetY));
             }
             // Splitter locations
             areaSplitPoints.AddRange(_currentTooltip.ItemSplitterLocations.Select(s => s.Location));
@@ -1270,23 +1156,17 @@ namespace D4Companion.Services
 
             bool IsDebugInfoEnabled = _settingsManager.Settings.IsDebugInfoEnabled;
 
-            var currentScreenTooltipFilter = EmguHelper.Crop(_currentScreenTooltipFilter!, new Rectangle(0, 0, _currentScreenTooltip!.Width / 7, _currentScreenTooltip.Height));
-            Mat? currentScreenTooltip = IsDebugInfoEnabled ? EmguHelper.GrayToBgr(currentScreenTooltipFilter) : null;
+            using var searchArea = EmguHelper.Crop(_currentScreenTooltipGray!, new Rectangle(0, 0, _currentScreenTooltip!.Width / 7, _currentScreenTooltip.Height));
+            Mat? currentScreenTooltip = IsDebugInfoEnabled ? EmguHelper.GrayToBgr(searchArea) : null;
 
-            ConcurrentBag<ItemAspectLocationDescriptor> itemAspectLocationBag = new ConcurrentBag<ItemAspectLocationDescriptor>();
-            Parallel.ForEach(_imageListItemAspectLocations.Keys, itemAspectLocation =>
-            {
-                var aspectLocations = FindItemAspectLocation(currentScreenTooltipFilter, itemAspectLocation);
-                aspectLocations.ForEach(itemAspectLocationBag.Add);
-            });
-
-            // Sort results by y-axis position.
-            var itemAspectLocations = itemAspectLocationBag.ToList();
-            itemAspectLocations.RemoveAll(a => a.Location.IsEmpty);
-            itemAspectLocations.Sort((x, y) =>
-            {
-                return x.Location.Y < y.Location.Y ? -1 : x.Location.Y > y.Location.Y ? 1 : 0;
-            });
+            var itemAspectLocations = IconDetector.Find(searchArea, _imageListItemAspectLocations, _settingsManager.Settings.ThresholdScoreAspectLocation)
+                .Select(match => new ItemAspectLocationDescriptor
+                {
+                    Score = match.Score,
+                    Location = match.Location,
+                    Name = match.Name
+                })
+                .ToList();
 
             foreach (var itemAspectLocation in itemAspectLocations)
             {
@@ -1321,66 +1201,6 @@ namespace D4Companion.Services
             return !_currentTooltip.ItemAspectLocation.IsEmpty;
         }
 
-        private List<ItemAspectLocationDescriptor> FindItemAspectLocation(Mat currentTooltipSource, string currentItemAspectLocation)
-        {
-            //_logger.LogDebug(string.Empty);
-            //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
-
-            List<ItemAspectLocationDescriptor> itemAspectLocations = new List<ItemAspectLocationDescriptor>();
-            Mat currentTooltip;
-            Mat currentItemAspectLocationImage;
-            int counter = 0;
-            Point location = Point.Empty;
-            double similarity = 0.0;
-
-            try
-            {
-                lock (_lockCloneImage)
-                {
-                    currentTooltip = currentTooltipSource.Clone();
-                    currentItemAspectLocationImage = _imageListItemAspectLocations[currentItemAspectLocation].Clone();
-                }
-
-                do
-                {
-                    counter++;
-
-                    (similarity, location) = FindMatchTemplate(currentTooltip, currentItemAspectLocationImage);
-
-                    //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}: ({currentItemAspectLocation}) Similarity: {String.Format("{0:0.0000000000}", similarity)}");
-
-                    if (similarity < _settingsManager.Settings.ThresholdSimilarityAspectLocation)
-                    {
-                        itemAspectLocations.Add(new ItemAspectLocationDescriptor
-                        {
-                            Similarity = similarity,
-                            Location = new Rectangle(location, currentItemAspectLocationImage.Size),
-                            Name = currentItemAspectLocation
-                        });
-                    }
-
-                    // Mark location so that it's only detected once.
-                    var rectangle = new Rectangle(location, currentItemAspectLocationImage.Size);
-                    CvInvoke.Rectangle(currentTooltip, rectangle, new MCvScalar(255, 255, 255), -1);
-
-                } while (similarity < _settingsManager.Settings.ThresholdSimilarityAspectLocation && counter < 20);
-
-                if (counter >= 20)
-                {
-                    WeakReferenceMessenger.Default.Send(new ErrorOccurredMessage(new ErrorOccurredMessageParams
-                    {
-                        Message = $"Too many aspect locations found in tooltip. Aborted! Check images in debug view."
-                    }));
-                }
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception, MethodBase.GetCurrentMethod()?.Name);
-            }
-
-            return itemAspectLocations;
-        }
-
         private void FindItemAspectAreas()
         {
             //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
@@ -1405,18 +1225,7 @@ namespace D4Companion.Services
             // Socket location
             if (_currentTooltip.ItemSocketLocations.Count > 0)
             {
-                // An offset for the socket location is used because the ROI to look for sockets does not start at the top of the tooltip but after the aspect location.
-                int offsetY = _currentTooltip.ItemAspectLocation.IsEmpty ? 0 : _currentTooltip.ItemAspectLocation.Y;
-                if (_currentTooltip.ItemAspectLocation.IsEmpty && _currentTooltip.ItemAffixLocations.Any())
-                {
-                    offsetY = _currentTooltip.ItemAffixLocations.Last().Location.Y;
-                }
-
-                areaSplitPoints.Add(new Rectangle(
-                    _currentTooltip.ItemSocketLocations[0].X,
-                    _currentTooltip.ItemSocketLocations[0].Y + offsetY,
-                    _currentTooltip.ItemSocketLocations[0].Width,
-                    _currentTooltip.ItemSocketLocations[0].Height));
+                areaSplitPoints.Add(_currentTooltip.ItemSocketLocations[0]);
             }
             // Splitter locations
             areaSplitPoints.AddRange(_currentTooltip.ItemSplitterLocations.Select(s => s.Location));
@@ -1571,30 +1380,26 @@ namespace D4Companion.Services
                 offsetY = _currentTooltip.ItemAffixLocations.Last().Location.Y;
             }
 
-            var currentScreenTooltipFilter = EmguHelper.Crop(_currentScreenTooltipFilter!, new Rectangle(0, offsetY, _currentScreenTooltip!.Width / 5, _currentScreenTooltip.Height - offsetY));
-            Mat? currentScreenTooltip = IsDebugInfoEnabled ? EmguHelper.GrayToBgr(currentScreenTooltipFilter) : null;
+            using var searchArea = EmguHelper.Crop(_currentScreenTooltipGray!, new Rectangle(0, offsetY, _currentScreenTooltip!.Width / 5, _currentScreenTooltip.Height - offsetY));
+            Mat? currentScreenTooltip = IsDebugInfoEnabled ? EmguHelper.GrayToBgr(searchArea) : null;
 
-            ConcurrentBag<ItemSocketLocationDescriptor> itemSocketLocationBag = new ConcurrentBag<ItemSocketLocationDescriptor>();
-            Parallel.ForEach(_imageListItemSocketLocations.Keys.Where(image => !image.Contains("mask")), itemSocketLocation =>
-            {
-                var itemSocketLocations = FindItemSocketLocation(currentScreenTooltipFilter, itemSocketLocation);
-                itemSocketLocations.ForEach(itemSocketLocationBag.Add);
-            });
+            var templates = _imageListItemSocketLocations.Where(t => !t.Key.EndsWith("_mask.png"));
+            var masks = templates
+                .Select(t => (t.Key, Mask: _imageListItemSocketLocations.GetValueOrDefault($"{Path.GetFileNameWithoutExtension(t.Key)}_mask.png")))
+                .Where(t => t.Mask != null)
+                .ToDictionary(t => t.Key, t => t.Mask!);
 
-            // Sort results by Y-Pos
-            var itemSocketLocations = itemSocketLocationBag.ToList();
-            itemSocketLocations.Sort((x, y) =>
+            var matches = IconDetector.Find(searchArea, templates.Where(t => masks.ContainsKey(t.Key)),
+                _settingsManager.Settings.ThresholdScoreSocketLocation, masks);
+            foreach (var match in matches)
             {
-                return x.Location.Top < y.Location.Top ? -1 : x.Location.Top > y.Location.Top ? 1 : 0;
-            });
-
-            foreach (var itemSocketLocation in itemSocketLocations)
-            {
-                _currentTooltip.ItemSocketLocations.Add(itemSocketLocation.Location);
+                var location = match.Location;
+                location.Y += offsetY;
+                _currentTooltip.ItemSocketLocations.Add(location);
 
                 if (IsDebugInfoEnabled)
                 {
-                    CvInvoke.Rectangle(currentScreenTooltip, itemSocketLocation.Location, new MCvScalar(0, 0, 255), 2);
+                    CvInvoke.Rectangle(currentScreenTooltip, match.Location, new MCvScalar(0, 0, 255), 2);
                 }
             }
 
@@ -1614,65 +1419,6 @@ namespace D4Companion.Services
             return _currentTooltip.ItemSocketLocations.Any();
         }
 
-        private List<ItemSocketLocationDescriptor> FindItemSocketLocation(Mat currentTooltipSource, string currentItemSocketLocation)
-        {
-            //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
-
-            List<ItemSocketLocationDescriptor> itemSocketLocations = new List<ItemSocketLocationDescriptor>();
-            Mat currentTooltip;
-            Mat currentItemSocketLocationImage;
-            Mat currentItemSocketLocationImageMasked;
-            int counter = 0;
-            double similarity = 0.0;
-            Point location = Point.Empty;
-
-            try
-            {
-                lock (_lockCloneImage)
-                {
-                    currentTooltip = currentTooltipSource.Clone();
-                    currentItemSocketLocationImage = _imageListItemSocketLocations[currentItemSocketLocation].Clone();
-
-                    var maskKey = $"{Path.GetFileNameWithoutExtension(currentItemSocketLocation)}_mask.png";
-                    if (!_imageListItemSocketLocations.ContainsKey(maskKey))
-                    {
-                        return itemSocketLocations;
-                    }
-
-                    currentItemSocketLocationImageMasked = _imageListItemSocketLocations[maskKey].Clone();
-                }
-
-                do
-                {
-                    counter++;
-
-                    (similarity, location) = FindMatchTemplateMasked(currentTooltip, currentItemSocketLocationImage, currentItemSocketLocationImageMasked);
-
-                    //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}: ({currentItemSocketLocation}) Similarity: {String.Format("{0:0.0000000000}", similarity)}");
-
-                    if (similarity < _settingsManager.Settings.ThresholdSimilaritySocketLocation)
-                    {
-                        itemSocketLocations.Add(new ItemSocketLocationDescriptor
-                        {
-                            Similarity = similarity,
-                            Location = new Rectangle(location, currentItemSocketLocationImage.Size)
-                        });
-                    }
-
-                    // Mark location so that it's only detected once.
-                    var rectangle = new Rectangle(location, currentItemSocketLocationImage.Size);
-                    CvInvoke.Rectangle(currentTooltip, rectangle, new MCvScalar(255, 255, 255), -1);
-
-                } while (similarity < _settingsManager.Settings.ThresholdSimilaritySocketLocation && counter < 2);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception, MethodBase.GetCurrentMethod()?.Name);
-            }
-
-            return itemSocketLocations;
-        }
-
         /// <summary>
         /// Search the current item tooltip for the splitter locations.
         /// </summary>
@@ -1687,31 +1433,18 @@ namespace D4Companion.Services
 
             int roiWidth = _currentScreenTooltip!.Width / 7;
             int roiStartX = (_currentScreenTooltip.Width / 2) - (roiWidth / 2);
-            var currentScreenTooltipFilter = EmguHelper.Crop(_currentScreenTooltipFilter!, new Rectangle(roiStartX, 0, roiWidth, _currentScreenTooltip.Height));
-            Mat? currentScreenTooltip = IsDebugInfoEnabled ? EmguHelper.GrayToBgr(currentScreenTooltipFilter) : null;
+            using var searchArea = EmguHelper.Crop(_currentScreenTooltipGray!, new Rectangle(roiStartX, 0, roiWidth, _currentScreenTooltip.Height));
+            Mat? currentScreenTooltip = IsDebugInfoEnabled ? EmguHelper.GrayToBgr(searchArea) : null;
 
-            ConcurrentBag<ItemSplitterLocationDescriptor> itemSplitterLocationBag = new ConcurrentBag<ItemSplitterLocationDescriptor>();
-            Parallel.ForEach(_imageListItemSplitterLocations.Keys, itemSplitterLocation =>
-            {
-                var itemSplitterLocations = FindItemSplitterLocation(currentScreenTooltipFilter, itemSplitterLocation);
-                itemSplitterLocations.ForEach(itemSplitterLocationBag.Add);
-            });
-
-            // Sort results by Y-Pos
-            var itemSplitterLocations = itemSplitterLocationBag.ToList();
-            itemSplitterLocations.Sort((x, y) =>
-            {
-                return x.Location.Top < y.Location.Top ? -1 : x.Location.Top > y.Location.Top ? 1 : 0;
-            });
-
-            // Clean item splitter locations
-            // This removes dot-splitter locations that matched at the same location as the first dot-splitter_top
-            var splittersTop = itemSplitterLocations.FindAll(s => s.Name.Contains("dot-splitter_top"));
-            if (splittersTop.Count > 0)
-            {
-                int splitterTopY = splittersTop[0].Location.Y;
-                itemSplitterLocations.RemoveAll(s => !s.Name.Contains("dot-splitter_top") && s.Location.Y - 2 <= splitterTopY && splitterTopY <= s.Location.Y + 2);
-            }
+            // All splitter templates are searched together, so the best matching kind wins at each location.
+            var itemSplitterLocations = IconDetector.Find(searchArea, _imageListItemSplitterLocations, _settingsManager.Settings.ThresholdScoreSplitterLocation)
+                .Select(match => new ItemSplitterLocationDescriptor
+                {
+                    Score = match.Score,
+                    Location = match.Location,
+                    Name = match.Name
+                })
+                .ToList();
 
             foreach (var itemSplitterLocation in itemSplitterLocations)
             {
@@ -1741,66 +1474,6 @@ namespace D4Companion.Services
             _logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}: Elapsed time: {elapsedMs}");
 
             return _currentTooltip.ItemSplitterLocations.Any();
-        }
-
-        private List<ItemSplitterLocationDescriptor> FindItemSplitterLocation(Mat currentTooltipSource, string currentItemSplitterLocation)
-        {
-            //_logger.LogDebug(string.Empty);
-            //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}");
-
-            List<ItemSplitterLocationDescriptor> itemSplitterLocations = new List<ItemSplitterLocationDescriptor>();
-            Mat currentTooltip;
-            Mat currentItemSplitterLocationImage;
-            int counter = 0;
-            double similarity = 0.0;
-            Point location = Point.Empty;
-
-            try
-            {
-                lock (_lockCloneImage)
-                {
-                    currentTooltip = currentTooltipSource.Clone();
-                    currentItemSplitterLocationImage = _imageListItemSplitterLocations[currentItemSplitterLocation].Clone();
-                }
-
-                do
-                {
-                    counter++;
-
-                    (similarity, location) = FindMatchTemplate(currentTooltip, currentItemSplitterLocationImage);
-
-                    //_logger.LogDebug($"{MethodBase.GetCurrentMethod()?.Name}: ({currentItemSplitterLocation}) Similarity: {String.Format("{0:0.0000000000}", similarity)}");
-
-                    if (similarity < _settingsManager.Settings.ThresholdSimilaritySplitterLocation)
-                    {
-                        itemSplitterLocations.Add(new ItemSplitterLocationDescriptor
-                        {
-                            Similarity = similarity,
-                            Location = new Rectangle(location, currentItemSplitterLocationImage.Size),
-                            Name = currentItemSplitterLocation
-                        });
-                    }
-
-                    // Mark location so that it's only detected once.
-                    var rectangle = new Rectangle(location, currentItemSplitterLocationImage.Size);
-                    CvInvoke.Rectangle(currentTooltip, rectangle, new MCvScalar(255, 255, 255), -1);
-
-                } while (similarity < _settingsManager.Settings.ThresholdSimilaritySplitterLocation && counter < 20);
-
-                if (counter >= 20)
-                {
-                    WeakReferenceMessenger.Default.Send(new ErrorOccurredMessage(new ErrorOccurredMessageParams
-                    {
-                        Message = $"Too many splitter locations found in tooltip. Aborted! Check images in debug view."
-                    }));
-                }
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception, MethodBase.GetCurrentMethod()?.Name);
-            }
-
-            return itemSplitterLocations;
         }
 
         private void SetMultiBuildMode()

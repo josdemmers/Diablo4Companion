@@ -32,6 +32,40 @@
         <converters:FlagToImagePathConverter x:Key="FlagToImagePathConverter"/>
         <converters:MultiBooleanToVisibilityConverter x:Key="MultiBooleanToVisibilityConverter"/>
         <converters:MultiOrBooleanToVisibilityConverter x:Key="MultiOrBooleanToVisibilityConverter"/>
+        <!-- The cog is only shown on the selected tab -->
+        <Style x:Key="TabHeaderCogButton" TargetType="Button">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.ThemeForeground}" />
+            <!-- Own template: just the icon, without a highlight background -->
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent" Padding="2">
+                            <ContentPresenter />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=TabItem}}" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.Accent}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <!-- Tab header with a cog. The command comes from the Tag of the TabItem. -->
+        <DataTemplate x:Key="TabHeaderWithCog">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding}" />
+                <Button Command="{Binding Tag, RelativeSource={RelativeSource AncestorType=TabItem}}" Margin="6 0 0 0" VerticalAlignment="Center"
+                        Style="{StaticResource TabHeaderCogButton}">
+                    <iconPacks:PackIconMaterial Width="18" Height="18" Kind="Cog" />
+                </Button>
+            </StackPanel>
+        </DataTemplate>
     </UserControl.Resources>
     <Grid Width="{Binding ActualWidth, RelativeSource = {RelativeSource AncestorType = {x:Type UserControl}}}" 
           Height="{Binding ActualHeight, RelativeSource ={RelativeSource AncestorType = {x:Type UserControl}}}">
@@ -1495,30 +1529,9 @@
             </Grid>
 
             <TabControl SelectedIndex="{Binding SelectedTabIndex}">
-                <TabItem Header="{loc:LocExtension rsCapAffixes}">
-                    <wpftoolkit:VirtualizingItemsControl ItemsSource="{Binding AffixesFiltered}" >
+                <TabItem Header="{loc:LocExtension rsCapAffixes}" HeaderTemplate="{StaticResource TabHeaderWithCog}" Tag="{Binding AffixConfigCommand}">
+                    <wpftoolkit:VirtualizingItemsControl ItemsSource="{Binding AffixesFiltered}" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.VirtualizationMode="Recycling">
                         <ItemsControl.Resources>
-                            <!-- Config -->
-                            <DataTemplate DataType="{x:Type vmentities:AffixInfoConfig}">
-                                <Grid>
-                                    <Border Width="250" Height="75" CornerRadius="5" Margin="5" Background="#333333">
-                                        <Border.Effect>
-                                            <DropShadowEffect ShadowDepth="1"/>
-                                        </Border.Effect>
-                                    </Border>
-                                    <Border CornerRadius="5" Margin="5" Background="#333333" Width="250" Height="75">
-                                        <Grid>
-                                            <Button Grid.Row="0" Grid.Column="0" BorderThickness="0"
-                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                    Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
-                                                    Command="{Binding Path=DataContext.AffixConfigCommand, RelativeSource={RelativeSource AncestorType={x:Type local:AffixView}}}">
-                                                <iconPacks:PackIconMaterial Width="50" Height="50" Kind="Cog" />
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                </Grid>
-                            </DataTemplate>
-
                             <!-- Wanted -->
                             <DataTemplate DataType="{x:Type vmentities:AffixInfoWanted}">
                                 <Grid>
@@ -1599,30 +1612,9 @@
                     </wpftoolkit:VirtualizingItemsControl>
                 </TabItem>
 
-                <TabItem Header="{loc:LocExtension rsCapAspects}">
-                    <wpftoolkit:VirtualizingItemsControl ItemsSource="{Binding AspectsFiltered}" >
+                <TabItem Header="{loc:LocExtension rsCapAspects}" HeaderTemplate="{StaticResource TabHeaderWithCog}" Tag="{Binding AspectConfigCommand}">
+                    <wpftoolkit:VirtualizingItemsControl ItemsSource="{Binding AspectsFiltered}" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.VirtualizationMode="Recycling">
                         <ItemsControl.Resources>
-                            <!-- Config -->
-                            <DataTemplate DataType="{x:Type vmentities:AspectInfoConfig}">
-                                <Grid>
-                                    <Border Width="300" Height="130" CornerRadius="5" Margin="5" Background="#333333">
-                                        <Border.Effect>
-                                            <DropShadowEffect ShadowDepth="1"/>
-                                        </Border.Effect>
-                                    </Border>
-                                    <Border Width="300" Height="130" CornerRadius="5" Margin="5" Background="#333333">
-                                        <Grid>
-                                            <Button Grid.Row="0" Grid.Column="0" BorderThickness="0"
-                                                        HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                        Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
-                                                        Command="{Binding Path=DataContext.AspectConfigCommand, RelativeSource={RelativeSource AncestorType={x:Type local:AffixView}}}">
-                                                <iconPacks:PackIconMaterial Width="50" Height="50" Kind="Cog" />
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                </Grid>
-                            </DataTemplate>
-
                             <!-- Wanted -->
                             <DataTemplate DataType="{x:Type vmentities:AspectInfoWanted}">
                                 <Grid>
@@ -1638,7 +1630,7 @@
                                                 <RowDefinition Height="Auto" />
                                                 <RowDefinition Height="*" />
                                             </Grid.RowDefinitions>
-                                            
+                                        
                                             <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right">
                                                 <Label ToolTip="{loc:LocExtension rsTooltipSorc}" Margin="0 2 0 0" Padding="0"
                                                            Visibility="{Binding Path=IsClassSorc, Converter={x:Static converters:BooleanToVisibilityConverter.Instance}}">
@@ -1703,30 +1695,9 @@
                     </wpftoolkit:VirtualizingItemsControl>
                 </TabItem>
 
-                <TabItem Header="{loc:LocExtension rsCapSigils}">
-                    <wpftoolkit:VirtualizingItemsControl ItemsSource="{Binding SigilsFiltered}" >
+                <TabItem Header="{loc:LocExtension rsCapSigils}" HeaderTemplate="{StaticResource TabHeaderWithCog}" Tag="{Binding SigilConfigCommand}">
+                    <wpftoolkit:VirtualizingItemsControl ItemsSource="{Binding SigilsFiltered}" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.VirtualizationMode="Recycling">
                         <ItemsControl.Resources>
-                            <!-- Config -->
-                            <DataTemplate DataType="{x:Type vmentities:SigilInfoConfig}">
-                                <Grid>
-                                    <Border Width="250" Height="130" CornerRadius="5" Margin="5" Background="#333333">
-                                        <Border.Effect>
-                                            <DropShadowEffect ShadowDepth="1"/>
-                                        </Border.Effect>
-                                    </Border>
-                                    <Border Width="250" Height="130" CornerRadius="5" Margin="5" Background="#333333">
-                                        <Grid>
-                                            <Button Grid.Row="0" Grid.Column="0" BorderThickness="0"
-                                                        HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                        Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
-                                                        Command="{Binding Path=DataContext.SigilConfigCommand, RelativeSource={RelativeSource AncestorType={x:Type local:AffixView}}}">
-                                                <iconPacks:PackIconMaterial Width="50" Height="50" Kind="Cog" />
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                </Grid>
-                            </DataTemplate>
-
                             <!-- Wanted -->
                             <DataTemplate DataType="{x:Type vmentities:SigilInfoWanted}">
                                 <Grid>
@@ -1798,30 +1769,9 @@
                     </wpftoolkit:VirtualizingItemsControl>
                 </TabItem>
 
-                <TabItem Header="{loc:LocExtension rsCapUniques}">
-                    <wpftoolkit:VirtualizingItemsControl ItemsSource="{Binding UniquesFiltered}" >
+                <TabItem Header="{loc:LocExtension rsCapUniques}" HeaderTemplate="{StaticResource TabHeaderWithCog}" Tag="{Binding UniqueConfigCommand}">
+                    <wpftoolkit:VirtualizingItemsControl ItemsSource="{Binding UniquesFiltered}" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.VirtualizationMode="Recycling">
                         <ItemsControl.Resources>
-                            <!-- Config -->
-                            <DataTemplate DataType="{x:Type vmentities:UniqueInfoConfig}">
-                                <Grid>
-                                    <Border Width="300" Height="130" CornerRadius="5" Margin="5" Background="#333333">
-                                        <Border.Effect>
-                                            <DropShadowEffect ShadowDepth="1"/>
-                                        </Border.Effect>
-                                    </Border>
-                                    <Border Width="300" Height="130" CornerRadius="5" Margin="5" Background="#333333">
-                                        <Grid>
-                                            <Button Grid.Row="0" Grid.Column="0" BorderThickness="0"
-                                                        HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                        Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
-                                                        Command="{Binding Path=DataContext.UniqueConfigCommand, RelativeSource={RelativeSource AncestorType={x:Type local:AffixView}}}">
-                                                <iconPacks:PackIconMaterial Width="50" Height="50" Kind="Cog" />
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                </Grid>
-                            </DataTemplate>
-
                             <!-- Wanted -->
                             <DataTemplate DataType="{x:Type vmentities:UniqueInfoWanted}">
                                 <Grid>
@@ -1902,30 +1852,9 @@
                     </wpftoolkit:VirtualizingItemsControl>
                 </TabItem>
 
-                <TabItem Header="{loc:LocExtension rsCapRunes}">
-                    <wpftoolkit:VirtualizingItemsControl ItemsSource="{Binding RunesFiltered}" >
+                <TabItem Header="{loc:LocExtension rsCapRunes}" HeaderTemplate="{StaticResource TabHeaderWithCog}" Tag="{Binding RuneConfigCommand}">
+                    <wpftoolkit:VirtualizingItemsControl ItemsSource="{Binding RunesFiltered}" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.VirtualizationMode="Recycling">
                         <ItemsControl.Resources>
-                            <!-- Config -->
-                            <DataTemplate DataType="{x:Type vmentities:RuneInfoConfig}">
-                                <Grid>
-                                    <Border Width="250" Height="90" CornerRadius="5" Margin="5" Background="#333333">
-                                        <Border.Effect>
-                                            <DropShadowEffect ShadowDepth="1"/>
-                                        </Border.Effect>
-                                    </Border>
-                                    <Border Width="250" Height="90" CornerRadius="5" Margin="5" Background="#333333">
-                                        <Grid>
-                                            <Button Grid.Row="0" Grid.Column="0" BorderThickness="0"
-                                                        HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                        Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
-                                                        Command="{Binding Path=DataContext.RuneConfigCommand, RelativeSource={RelativeSource AncestorType={x:Type local:AffixView}}}">
-                                                <iconPacks:PackIconMaterial Width="50" Height="50" Kind="Cog" />
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                </Grid>
-                            </DataTemplate>
-
                             <!-- Wanted -->
                             <DataTemplate DataType="{x:Type vmentities:RuneInfoWanted}">
                                 <Grid>

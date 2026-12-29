@@ -13,11 +13,6 @@ namespace D4Companion.ViewModels.Entities
 
     }
 
-    public class AffixInfoConfig : AffixInfoBase
-    {
-
-    }
-
     public class AffixInfoWanted : AffixInfoBase
     {
         private readonly ISystemPresetManager _systemPresetManager;
@@ -136,9 +131,6 @@ namespace D4Companion.ViewModels.Entities
 
             if (x == null) return -1;
             if (y == null) return 1;
-            if ((x.GetType() == typeof(AffixInfoConfig)) && !(y.GetType() == typeof(AffixInfoConfig))) return -1;
-            if ((y.GetType() == typeof(AffixInfoConfig)) && !(x.GetType() == typeof(AffixInfoConfig))) return 1;
-
             if ((x.GetType() == typeof(AffixInfoWanted)) && (y.GetType() == typeof(AffixInfoWanted)))
             {
                 var itemX = (AffixInfoWanted)x;

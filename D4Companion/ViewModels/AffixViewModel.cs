@@ -324,23 +324,18 @@ namespace D4Companion.ViewModels
                     WeakReferenceMessenger.Default.Send(new AffixLanguageChangedMessage());
 
                     Affixes.Clear();
-                    Affixes.Add(new AffixInfoConfig());
                     Affixes.AddRange(_affixManager.Affixes.Select(affixInfo => new AffixInfoWanted(affixInfo)));
 
                     Aspects.Clear();
-                    Aspects.Add(new AspectInfoConfig());
                     Aspects.AddRange(_affixManager.Aspects.Select(aspectInfo => new AspectInfoWanted(aspectInfo)));
 
                     Sigils.Clear();
-                    Sigils.Add(new SigilInfoConfig());
                     Sigils.AddRange(_affixManager.Sigils.Select(sigilInfo => new SigilInfoWanted(sigilInfo)));
 
                     Uniques.Clear();
-                    Uniques.Add(new UniqueInfoConfig());
                     Uniques.AddRange(_affixManager.Uniques.Select(uniqueInfo => new UniqueInfoWanted(uniqueInfo)));
 
                     Runes.Clear();
-                    Runes.Add(new RuneInfoConfig());
                     Runes.AddRange(_affixManager.Runes.Select(runeInfo => new RuneInfoWanted(runeInfo)));
 
                     UpdateSelectedAffixes();
@@ -684,23 +679,18 @@ namespace D4Companion.ViewModels
             Application.Current?.Dispatcher.Invoke(() =>
             {
                 Affixes.Clear();
-                Affixes.Add(new AffixInfoConfig());
                 Affixes.AddRange(_affixManager.Affixes.Select(affixInfo => new AffixInfoWanted(affixInfo)));
 
                 Aspects.Clear();
-                Aspects.Add(new AspectInfoConfig());
                 Aspects.AddRange(_affixManager.Aspects.Select(aspectInfo => new AspectInfoWanted(aspectInfo)));
 
                 Sigils.Clear();
-                Sigils.Add(new SigilInfoConfig());
                 Sigils.AddRange(_affixManager.Sigils.Select(sigilInfo => new SigilInfoWanted(sigilInfo)));
 
                 Uniques.Clear();
-                Uniques.Add(new UniqueInfoConfig());
                 Uniques.AddRange(_affixManager.Uniques.Select(uniqueInfo => new UniqueInfoWanted(uniqueInfo)));
 
                 Runes.Clear();
-                Runes.Add(new RuneInfoConfig());
                 Runes.AddRange(_affixManager.Runes.Select(runeInfo => new RuneInfoWanted(runeInfo)));
             });
 
@@ -1096,7 +1086,6 @@ namespace D4Companion.ViewModels
         private bool FilterAffixes(object affixObj)
         {
             if (affixObj == null) return false;
-            if (affixObj.GetType() == typeof(AffixInfoConfig)) return true;
 
             AffixInfoWanted affixInfo = (AffixInfoWanted)affixObj;
 
@@ -1176,7 +1165,6 @@ namespace D4Companion.ViewModels
         private bool FilterAspects(object aspectObj)
         {
             if (aspectObj == null) return false;
-            if (aspectObj.GetType() == typeof(AspectInfoConfig)) return true;
 
             AspectInfoWanted aspectInfo = (AspectInfoWanted)aspectObj;
 
@@ -1258,7 +1246,6 @@ namespace D4Companion.ViewModels
         {
             var allowed = true;
             if (sigilObj == null) return false;
-            if (sigilObj.GetType() == typeof(SigilInfoConfig)) return true;
 
             SigilInfoWanted sigilInfo = (SigilInfoWanted)sigilObj;
 
@@ -1308,7 +1295,6 @@ namespace D4Companion.ViewModels
         private bool FilterUniques(object uniqueObj)
         {
             if (uniqueObj == null) return false;
-            if (uniqueObj.GetType() == typeof(UniqueInfoConfig)) return true;
 
             UniqueInfoWanted uniqueInfo = (UniqueInfoWanted)uniqueObj;
 
@@ -1390,7 +1376,6 @@ namespace D4Companion.ViewModels
         {
             var allowed = true;
             if (runeObj == null) return false;
-            if (runeObj.GetType() == typeof(RuneInfoConfig)) return true;
 
             RuneInfoWanted runeInfo = (RuneInfoWanted)runeObj;
 

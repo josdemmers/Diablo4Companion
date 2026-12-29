@@ -17,11 +17,6 @@ namespace D4Companion.ViewModels.Entities
 
     }
 
-    public class SigilInfoConfig : SigilInfoBase
-    {
-
-    }
-
     public class SigilInfoWanted : SigilInfoBase
     {
         private readonly IAffixManager _affixManager;
@@ -165,9 +160,6 @@ namespace D4Companion.ViewModels.Entities
 
             if (x == null) return -1;
             if (y == null) return 1;
-            if ((x.GetType() == typeof(SigilInfoConfig)) && !(y.GetType() == typeof(SigilInfoConfig))) return -1;
-            if ((y.GetType() == typeof(SigilInfoConfig)) && !(x.GetType() == typeof(SigilInfoConfig))) return 1;
-
             if ((x.GetType() == typeof(SigilInfoWanted)) && (y.GetType() == typeof(SigilInfoWanted)))
             {
                 var itemX = (SigilInfoWanted)x;

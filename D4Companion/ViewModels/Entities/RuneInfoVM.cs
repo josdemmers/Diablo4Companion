@@ -14,11 +14,6 @@ namespace D4Companion.ViewModels.Entities
 
     }
 
-    public class RuneInfoConfig : RuneInfoBase
-    {
-
-    }
-
     public class RuneInfoWanted : RuneInfoBase
     {
         private readonly ISystemPresetManager _systemPresetManager;
@@ -102,9 +97,6 @@ namespace D4Companion.ViewModels.Entities
 
             if (x == null) return -1;
             if (y == null) return 1;
-            if ((x.GetType() == typeof(RuneInfoConfig)) && !(y.GetType() == typeof(RuneInfoConfig))) return -1;
-            if ((y.GetType() == typeof(RuneInfoConfig)) && !(x.GetType() == typeof(RuneInfoConfig))) return 1;
-
             if ((x.GetType() == typeof(RuneInfoWanted)) && (y.GetType() == typeof(RuneInfoWanted)))
             {
                 var itemX = (RuneInfoWanted)x;

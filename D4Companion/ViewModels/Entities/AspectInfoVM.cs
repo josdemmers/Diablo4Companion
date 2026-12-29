@@ -13,11 +13,6 @@ namespace D4Companion.ViewModels.Entities
 
     }
 
-    public class AspectInfoConfig : AspectInfoBase
-    {
-
-    }
-
     public class AspectInfoWanted : AspectInfoBase
     {
         private readonly ISystemPresetManager _systemPresetManager;
@@ -136,9 +131,6 @@ namespace D4Companion.ViewModels.Entities
 
             if (x == null) return -1;
             if (y == null) return 1;
-            if ((x.GetType() == typeof(AspectInfoConfig)) && !(y.GetType() == typeof(AspectInfoConfig))) return -1;
-            if ((y.GetType() == typeof(AspectInfoConfig)) && !(x.GetType() == typeof(AspectInfoConfig))) return 1;
-
             if ((x.GetType() == typeof(AspectInfoWanted)) && (y.GetType() == typeof(AspectInfoWanted)))
             {
                 var itemX = (AspectInfoWanted)x;

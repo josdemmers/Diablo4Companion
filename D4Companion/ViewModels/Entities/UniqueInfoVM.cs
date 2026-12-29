@@ -13,11 +13,6 @@ namespace D4Companion.ViewModels.Entities
 
     }
 
-    public class UniqueInfoConfig : UniqueInfoBase
-    {
-
-    }
-
     public class UniqueInfoWanted : UniqueInfoBase
     {
         private readonly ISystemPresetManager _systemPresetManager;
@@ -136,9 +131,6 @@ namespace D4Companion.ViewModels.Entities
 
             if (x == null) return -1;
             if (y == null) return 1;
-            if ((x.GetType() == typeof(UniqueInfoConfig)) && !(y.GetType() == typeof(UniqueInfoConfig))) return -1;
-            if ((y.GetType() == typeof(UniqueInfoConfig)) && !(x.GetType() == typeof(UniqueInfoConfig))) return 1;
-
             if ((x.GetType() == typeof(UniqueInfoWanted)) && (y.GetType() == typeof(UniqueInfoWanted)))
             {
                 var itemX = (UniqueInfoWanted)x;

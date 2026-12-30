@@ -1,4 +1,5 @@
-﻿using D4Companion.Interfaces;
+﻿using ControlzEx.Theming;
+using D4Companion.Interfaces;
 using D4Companion.Services;
 using D4Companion.ViewModels;
 using LiveChartsCore;
@@ -78,6 +79,7 @@ namespace D4Companion
             base.OnStartup(e);
 
             SetupExceptionHandling();
+            ApplyThemeOverridesToDialogs();
 
         }
 
@@ -163,6 +165,21 @@ namespace D4Companion
             services.AddTransient<TradeViewModel>();
 
             return services.BuildServiceProvider();
+        }
+
+        /// <summary>
+        /// Dialogs take their colors from the theme itself and skip the overrides in App.xaml,
+        /// so those are written to the theme as well.
+        /// </summary>
+        private void ApplyThemeOverridesToDialogs()
+        {
+            var theme = ThemeManager.Current.DetectTheme(this);
+            if (theme is null) return;
+
+            foreach (var key in Resources.Keys)
+            {
+                theme.Resources[key] = Resources[key];
+            }
         }
 
         private void SetupExceptionHandling()

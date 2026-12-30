@@ -1,4 +1,5 @@
-﻿using D4Companion.SystemPresets.Interfaces;
+﻿using ControlzEx.Theming;
+using D4Companion.SystemPresets.Interfaces;
 using D4Companion.SystemPresets.Services;
 using D4Companion.SystemPresets.ViewModels;
 using MahApps.Metro.Controls.Dialogs;
@@ -58,6 +59,7 @@ namespace D4Companion.SystemPresets
             base.OnStartup(e);
 
             SetupExceptionHandling();
+            ApplyThemeOverridesToDialogs();
         }
 
         #endregion
@@ -82,6 +84,21 @@ namespace D4Companion.SystemPresets
             services.AddTransient<ThumbnailWindowViewModel>();
 
             return services.BuildServiceProvider();
+        }
+
+        /// <summary>
+        /// Dialogs take their colors from the theme itself and skip the overrides in App.xaml,
+        /// so those are written to the theme as well.
+        /// </summary>
+        private void ApplyThemeOverridesToDialogs()
+        {
+            var theme = ThemeManager.Current.DetectTheme(this);
+            if (theme is null) return;
+
+            foreach (var key in Resources.Keys)
+            {
+                theme.Resources[key] = Resources[key];
+            }
         }
 
         private void SetupExceptionHandling()

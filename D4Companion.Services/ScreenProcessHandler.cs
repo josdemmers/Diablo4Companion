@@ -463,36 +463,42 @@ namespace D4Companion.Services
                     //UpdateItemAffixAreas();
                 }
 
-                Parallel.Invoke(
-                                () =>
-                                {
-                                    // Only search for affixes when the item tooltip contains them.
-                                    if (_currentTooltip.ItemAffixLocations.Any())
-                                    {
-                                        FindItemAffixes();
-                                        UpdateItemAffixAreasWithOcrResults();
-                                    }
-                                },
-                                () =>
-                                {
-                                    // Aspect detection should be enabled,
-                                    // and only search for aspects when the item tooltip contains one.
-                                    if (_settingsManager.Settings.IsAspectDetectionEnabled &&
-                                    !_currentTooltip.ItemAspectLocation.IsEmpty && !_currentTooltip.IsUniqueItem)
-                                    {
-                                        FindItemAspects();
-                                    }
-                                    else if (_settingsManager.Settings.IsUniqueDetectionEnabled &&
-                                    !_currentTooltip.ItemAspectLocation.IsEmpty && _currentTooltip.IsUniqueItem)
-                                    {
-                                        FindItemUniqueAspects();
-                                    }
-                                    else
-                                    {
-                                        // Remove unique aspect
-                                        _currentTooltip.ItemAspectLocation = new Rectangle();
-                                    }
-                                });
+                Parallel.Invoke(() =>
+                {
+                    // Only search for affixes when the item tooltip contains them.
+                    if (_currentTooltip.ItemAffixLocations.Any())
+                    {
+                        FindItemAffixes();
+                        UpdateItemAffixAreasWithOcrResults();
+                    }
+                },
+                () =>
+                {
+                    // Aspect detection should be enabled,
+                    // and only search for aspects when the item tooltip contains one.
+                    if (_currentTooltip.ItemRarity == ItemRarityConstants.Normal ||
+                    _currentTooltip.ItemRarity == ItemRarityConstants.Magic ||
+                    _currentTooltip.ItemRarity == ItemRarityConstants.Rare)
+                    {
+                        // Removes aspect when comparing items of lower rarity.
+                        _currentTooltip.ItemAspectLocation = new Rectangle();
+                    }                    
+                    else if (_settingsManager.Settings.IsAspectDetectionEnabled &&
+                    !_currentTooltip.ItemAspectLocation.IsEmpty && !_currentTooltip.IsUniqueItem)
+                    {                       
+                        FindItemAspects();
+                    }
+                    else if (_settingsManager.Settings.IsUniqueDetectionEnabled &&
+                    !_currentTooltip.ItemAspectLocation.IsEmpty && _currentTooltip.IsUniqueItem)
+                    {
+                        FindItemUniqueAspects();
+                    }
+                    else
+                    {
+                        // Remove unique aspect
+                        _currentTooltip.ItemAspectLocation = new Rectangle();
+                    }
+                });
 
                 // Find tradable item
                 if (_settingsManager.Settings.IsTradeOverlayEnabled && _currentTooltip.ItemAffixes.Any())
@@ -844,6 +850,25 @@ namespace D4Companion.Services
             _currentTooltip.ItemAffixLocations.RemoveAll(loc => loc.Location.Y >= _currentTooltip.ItemSocketLocations[0].Y);
         }
 
+        /// <summary>
+        /// Keeps at most the first two aspect locations, then removes aspect locations that have an affix location
+        /// between them and an aspect location higher up.
+        /// </summary>
+        /// <param name="itemAspectLocations">Aspect locations, sorted from top to bottom.</param>
+        /// <returns>The remaining aspect locations.</returns>
+        private List<ItemAspectLocationDescriptor> RemoveInvalidAspectLocations(List<ItemAspectLocationDescriptor> itemAspectLocations)
+        {
+            if (itemAspectLocations.Count > 2)
+            {
+                itemAspectLocations = itemAspectLocations.Take(2).ToList();
+            }
+
+            return itemAspectLocations
+                .Where(aspect => !itemAspectLocations.Any(other => _currentTooltip.ItemAffixLocations.Any(affix =>
+                    other.Location.Y < affix.Location.Y && affix.Location.Y < aspect.Location.Y)))
+                .ToList();
+        }
+
         private void RemoveInvalidSocketLocations()
         {
             if (_currentTooltip.ItemAffixLocations.Count == 0) return;
@@ -1168,10 +1193,12 @@ namespace D4Companion.Services
                 })
                 .ToList();
 
-            foreach (var itemAspectLocation in itemAspectLocations)
-            {
-                if (itemAspectLocation.Location.IsEmpty) continue;
+            // Remove invalid aspect locations from the compare section.
+            itemAspectLocations = RemoveInvalidAspectLocations(itemAspectLocations);
 
+            var itemAspectLocation = itemAspectLocations.LastOrDefault(loc => !loc.Location.IsEmpty);
+            if (itemAspectLocation != null)
+            {
                 _currentTooltip.ItemAspectLocation = itemAspectLocation.Location;
                 _currentTooltip.IsUniqueItem = itemAspectLocation.Name.Contains("_unique", StringComparison.OrdinalIgnoreCase) ||
                     itemAspectLocation.Name.Contains("_mythic", StringComparison.OrdinalIgnoreCase);
@@ -1180,9 +1207,6 @@ namespace D4Companion.Services
                 {
                     CvInvoke.Rectangle(currentScreenTooltip, itemAspectLocation.Location, new MCvScalar(0, 0, 255), 2);
                 }
-
-                // Skip foreach after the first valid aspect location is found.
-                break;
             }
 
             if (IsDebugInfoEnabled)

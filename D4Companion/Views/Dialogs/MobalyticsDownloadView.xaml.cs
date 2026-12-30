@@ -18,8 +18,7 @@ namespace D4Companion.Views.Dialogs
 
         private async void ButtonDone_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = (sender as DependencyObject).TryFindParent<BaseMetroDialog>();
-            await (Application.Current.MainWindow as MetroWindow).HideMetroDialogAsync(dialog);
+            await DialogCloser.HideParentDialogAsync(sender);
         }
     }
 }

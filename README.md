@@ -12,11 +12,6 @@
 [![Donate Ko-Fi](https://img.shields.io/badge/Ko--Fi-donate-red?logo=kofi)](https://ko-fi.com/H2H1H5GCR)
 [![Donate PayPal](https://img.shields.io/badge/PayPal.me-donate-blue?logo=paypal)](https://paypal.me/josdemmers)
 
-### Readme translations
-
-[![en](https://img.shields.io/badge/lang-en-red.svg)](https://github.com/josdemmers/Diablo4Companion/blob/master/README.md)
-[![es](https://img.shields.io/badge/lang-es-yellow.svg)](https://github.com/josdemmers/Diablo4Companion/blob/master/README.esES.md)
-
 A companion app for Diablo IV to help you find your perfect gear affixes.
 
 <div align="center">

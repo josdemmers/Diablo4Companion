@@ -733,6 +733,12 @@ namespace D4Companion.Services
                 }
             }
 
+            // The OCR text for zhCN is joined without spaces, so remove them from the names as well.
+            if (language.Equals("zhCN"))
+            {
+                _itemTypes.ForEach(itemType => itemType.Name = itemType.Name.Replace(" ", string.Empty));
+            }
+
             // Create itemtype description list for FuzzierSharp
             _itemTypesDescriptions.Clear();
             _itemTypesDescriptions = _itemTypes.Select(itemType => itemType.Name).ToList();
@@ -810,20 +816,30 @@ namespace D4Companion.Services
         }        
 
         private string ParseHOcrText(string hocrText)
-        {          
+        {
+            // Debug output: uncomment to dump the input when investigating problematic items.
+            //Directory.CreateDirectory(@".\Logging\hocr");
+            //string timestamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fffffff", CultureInfo.InvariantCulture);
+            //File.WriteAllText(@$".\Logging\hocr\hocr-{timestamp}.txt", hocrText);
+
             List<HOcrLine> lines = new List<HOcrLine>(25);
             List<HOcrWord> words = new List<HOcrWord>(50);
             string language = _settingsManager.Settings.SelectedAffixLanguage;
             var wordMatches = WordRegex().Matches(hocrText);
 
-            // Find all words            
+            // Find all words
             var matches = WordRegex().Matches(hocrText);
+            int minWordRightEdge = 26;
             foreach (Match m in matches)
             {
                 int x1 = int.Parse(m.Groups["x1"].ValueSpan);
                 int y1 = int.Parse(m.Groups["y1"].ValueSpan);
                 int x2 = int.Parse(m.Groups["x2"].ValueSpan);
                 int y2 = int.Parse(m.Groups["y2"].ValueSpan);
+
+                // Skip noise at the left edge of the tooltip. When grouped with a text line it
+                // moves the start of that line, which then gets removed as an artifact.
+                if (x2 < minWordRightEdge) continue;
 
                 words.Add(new HOcrWord
                 {
@@ -840,7 +856,7 @@ namespace D4Companion.Services
             if (words.Count == 0) return string.Empty;
 
             int lineCounter = 1;
-            int maxWordDistance = 20;
+            int maxWordDistance = 30;
             for (int i = 0; i < words.Count; i++)
             {                
                 if (i > 0)
@@ -853,7 +869,11 @@ namespace D4Companion.Services
                     //    lineCounter++;
                     //}
 
-                    if ((words[i].Y1 - words[i - 1].Y1 < -20) || (words[i].Y1 - words[i - 1].Y1 > 20))
+                    // Compare vertical centers. Noise can stretch the bounding box of a word,
+                    // which moves its top edge more than its center.
+                    int centerDistance = (words[i].Y1 + words[i].Y2) / 2 - (words[i - 1].Y1 + words[i - 1].Y2) / 2;
+
+                    if (Math.Abs(centerDistance) > 20)
                     {
                         // Case 1: Previous word y-pos differs too much from current word.
                         lineCounter++;
@@ -888,7 +908,8 @@ namespace D4Companion.Services
                     Text = language.Equals("zhCN") ? string.Join("", selectedWords.Select(w => w.Text)) : string.Join(" ", selectedWords.Select(w => w.Text)),
                     X1 = selectedWords.Min(w => w.X1),
                     Y1 = 0,
-                    X2 = 0,
+                    // Right edge of the first word, used to detect noise merged into that word.
+                    X2 = selectedWords.MinBy(w => w.X1)!.X2,
                     Y2 = 0
                 });
             }
@@ -908,13 +929,37 @@ namespace D4Companion.Services
                 }
             }
             
+            // Lines where noise is merged into the first word, which moves the start of the line to the left.
+            var mergedNoiseLines = new HashSet<HOcrLine>();
+
             if (powerIndex >= 0)
             {
                 // Removed lines below item power.
                 lines.RemoveRange(powerIndex + 1, lines.Count - powerIndex - 1);
 
                 // Remove artifacts based on item power x-pos.
-                lines.RemoveAll(l => l.X1 < lines[powerIndex].X1 - 10 || l.X1 > lines[powerIndex].X1 + 10);
+                int powerX = lines[powerIndex].X1;
+
+                // The box of the item power number can be stretched to the left edge. Use the x-pos of
+                // the line above as reference instead, and keep the item power line.
+                if (powerX == 0)
+                {
+                    var lineAbove = lines.Take(powerIndex).LastOrDefault(l => l.Text.Length >= 3);
+                    if (lineAbove != null)
+                    {
+                        powerX = lineAbove.X1;
+                        mergedNoiseLines.Add(lines[powerIndex]);
+                    }
+                }
+
+                // Keep the two lines above item power (the item type) when their first word still covers
+                // the item power x-pos. Shorter lines are removed below, so they don't count.
+                foreach (var i in Enumerable.Range(0, powerIndex).Reverse().Where(i => lines[i].Text.Length >= 3).Take(2))
+                {
+                    if (lines[i].X1 < powerX - 10 && lines[i].X2 > powerX) mergedNoiseLines.Add(lines[i]);
+                }
+
+                lines.RemoveAll(l => (l.X1 < powerX - 10 && !mergedNoiseLines.Contains(l)) || l.X1 > powerX + 10);
             }
 
             // Remove artifacts.
@@ -923,7 +968,7 @@ namespace D4Companion.Services
             // - Lines starting exactly at x-pos 0.
             lines.RemoveAll(l => l.Text.Length < 3);
             lines.RemoveAll(l => l.X1 > 100);
-            lines.RemoveAll(l => l.X1 == 0);
+            lines.RemoveAll(l => l.X1 == 0 && !mergedNoiseLines.Contains(l));
 
             var finalText = string.Join("\n", lines.Select(l => l.Text));
 

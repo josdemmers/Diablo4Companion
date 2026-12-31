@@ -334,11 +334,11 @@ namespace D4Companion.Services
 
             for (int i = 0; i < _currentTooltip.ItemAffixesBuildList.Count; i++)
             {
-                DrawGraphicsAffixesMulti(sender, e, itemPowerLimitCheckOk, _currentTooltip.ItemAffixesBuildList[i], _currentTooltip.ItemAspectBuildList[i], 5 - (i * 20));
+                DrawGraphicsAffixesMulti(sender, e, itemPowerLimitCheckOk, _currentTooltip.ItemAffixesBuildList[i], _currentTooltip.ItemAspectBuildList[i], 5 - (i * 20), i);
             }
         }
 
-        private void DrawGraphicsAffixesMulti(object? sender, DrawGraphicsEventArgs e, bool itemPowerLimitCheckOk, List<Tuple<int, ItemAffix>> itemAffixes, ItemAffix itemAspect, int offset)
+        private void DrawGraphicsAffixesMulti(object? sender, DrawGraphicsEventArgs e, bool itemPowerLimitCheckOk, List<Tuple<int, ItemAffix>> itemAffixes, ItemAffix itemAspect, int offset, int buildIndex)
         {
             if (_currentTooltip.ItemAffixLocations.Any())
             {
@@ -409,10 +409,13 @@ namespace D4Companion.Services
                                     }
                                 }
                             }
-                        }                        
+                        }
 
-                        // Draw Tuning Prism hints
-                        DrawGraphicsTuningPrisms(gfx, itemAffix, left + _settingsManager.Settings.TooltipWidth, top + (itemAffixLocation.Location.Height / 2));
+                        // Draw Tuning Prism hints - only for this first build, since tuning prisms are not build specific.
+                        if(buildIndex == 0)
+                        {
+                            DrawGraphicsTuningPrisms(gfx, itemAffix, left + _settingsManager.Settings.TooltipWidth, top + (itemAffixLocation.Location.Height / 2));
+                        }
                     }
                 }
             }

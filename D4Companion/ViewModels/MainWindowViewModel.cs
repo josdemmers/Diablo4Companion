@@ -32,6 +32,9 @@ namespace D4Companion.ViewModels
 
         private string _windowTitle = $"Diablo IV Companion v{Assembly.GetExecutingAssembly().GetName().Version}";
 
+        private bool _isApplicationLoaded = false;
+        private Release? _pendingUpdateRelease;
+
         // Start of Constructors region
 
         #region Constructors
@@ -123,6 +126,9 @@ namespace D4Companion.ViewModels
             }
 
             WeakReferenceMessenger.Default.Send(new ApplicationLoadedMessage());
+
+            _isApplicationLoaded = true;
+            ShowPendingUpdateDialog();
         }
 
         private void HandleReleaseInfoUpdatedMessage(object recipient, ReleaseInfoUpdatedMessage message)
@@ -147,47 +153,12 @@ namespace D4Companion.ViewModels
                         Message = $"New version available: {release.Version}"
                     }));
 
-                    // Open update dialog
-                    if (File.Exists("D4Companion.Updater.exe"))
+                    // This handler runs on a background thread and may finish before the window is loaded.
+                    Application.Current?.Dispatcher?.BeginInvoke(() =>
                     {
-                        // Restore GUI when hidden.
-                        Application.Current?.Dispatcher?.Invoke(() =>
-                        {
-                            if (Application.Current.MainWindow.Visibility == Visibility.Collapsed)
-                            {
-                                Application.Current.MainWindow.Show();
-                                Application.Current.MainWindow.WindowState = WindowState.Normal;
-                                Application.Current.MainWindow.Topmost = true;
-                            }
-                        });
-
-                        _dialogCoordinator.ShowMessageAsync(this, $"Update", $"New version available, do you want to download {release.Version}?", MessageDialogStyle.AffirmativeAndNegative).ContinueWith(t =>
-                        {
-                            if (t.Result == MessageDialogResult.Affirmative)
-                            {
-                                string url = release.Assets.FirstOrDefault(a => a.ContentType.Equals("application/x-zip-compressed"))?.BrowserDownloadUrl ?? string.Empty;
-                                if (!string.IsNullOrWhiteSpace(url))
-                                {
-                                    _logger.LogInformation($"Starting D4Companion.Updater.exe. Launch arguments: --url \"{url}\"");
-                                    Process.Start("D4Companion.Updater.exe", $"--url \"{url}\"");
-
-                                    Application.Current?.Dispatcher?.Invoke(() =>
-                                    {
-                                        _logger.LogInformation("Closing D4Companion.exe");
-                                        Application.Current.Shutdown();
-                                    });
-                                }
-                            }
-                            else
-                            {
-                                _logger.LogInformation($"Update process canceled by user.");
-                            }
-                        });
-                    }
-                    else
-                    {
-                        _logger.LogWarning("Cannot update application, D4Companion.Updater.exe not available.");
-                    }
+                        _pendingUpdateRelease = release;
+                        ShowPendingUpdateDialog();
+                    });
                 }
             }
             else
@@ -356,6 +327,55 @@ namespace D4Companion.ViewModels
         // Start of Methods region
 
         #region Methods
+
+        /// <summary>
+        /// Shows the update dialog once both the window is loaded and a new release is found.
+        /// Must be called on the UI thread.
+        /// </summary>
+        private void ShowPendingUpdateDialog()
+        {
+            if (!_isApplicationLoaded || _pendingUpdateRelease == null) return;
+
+            var release = _pendingUpdateRelease;
+            _pendingUpdateRelease = null;
+
+            if (!File.Exists("D4Companion.Updater.exe"))
+            {
+                _logger.LogWarning("Cannot update application, D4Companion.Updater.exe not available.");
+                return;
+            }
+
+            // Restore GUI when hidden.
+            if (Application.Current.MainWindow.Visibility == Visibility.Collapsed)
+            {
+                Application.Current.MainWindow.Show();
+                Application.Current.MainWindow.WindowState = WindowState.Normal;
+                Application.Current.MainWindow.Topmost = true;
+            }
+
+            _dialogCoordinator.ShowMessageAsync(this, $"Update", $"New version available, do you want to download {release.Version}?", MessageDialogStyle.AffirmativeAndNegative).ContinueWith(t =>
+            {
+                if (t.Result == MessageDialogResult.Affirmative)
+                {
+                    string url = release.Assets.FirstOrDefault(a => a.ContentType.Equals("application/x-zip-compressed"))?.BrowserDownloadUrl ?? string.Empty;
+                    if (!string.IsNullOrWhiteSpace(url))
+                    {
+                        _logger.LogInformation($"Starting D4Companion.Updater.exe. Launch arguments: --url \"{url}\"");
+                        Process.Start("D4Companion.Updater.exe", $"--url \"{url}\"");
+
+                        Application.Current?.Dispatcher?.Invoke(() =>
+                        {
+                            _logger.LogInformation("Closing D4Companion.exe");
+                            Application.Current.Shutdown();
+                        });
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation($"Update process canceled by user.");
+                }
+            });
+        }
 
         private void InitKeyBindings()
         {
